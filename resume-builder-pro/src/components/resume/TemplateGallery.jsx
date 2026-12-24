@@ -1,103 +1,133 @@
-import React, { useState } from 'react'
+import React, { useMemo, useState } from 'react'
+import { Check, Search, Sparkles } from 'lucide-react'
 import { TEMPLATES, CATEGORIES } from '../../data/templateThemes.js'
+import { ScaledResumeThumb } from './TemplateRenderer.jsx'
 
-export function MiniPreview({ theme }) {
-  const c = theme.colors
-  if (theme.layout === 'sidebar') {
-    const bar = <div style={{ width: '34%', background: c.sidebarBg, height: '100%' }} />
-    const lines = (
-      <div style={{ width: '66%', padding: '10px' }}>
-        <div style={{ height: 6, width: '70%', background: c.accent, opacity: 0.6, borderRadius: 3, marginBottom: 6 }} />
-        <div style={{ height: 4, width: '90%', background: '#D8D3C6', borderRadius: 3, marginBottom: 4 }} />
-        <div style={{ height: 4, width: '80%', background: '#D8D3C6', borderRadius: 3 }} />
-      </div>
-    )
-    return <div style={{ display: 'flex', height: '100%' }}>{theme.side === 'right' ? <>{lines}{bar}</> : <>{bar}{lines}</>}</div>
-  }
-  if (theme.layout === 'band') {
-    return (
-      <div style={{ height: '100%' }}>
-        <div style={{ height: '32%', background: c.band }} />
-        <div style={{ padding: '10px' }}>
-          <div style={{ height: 5, width: '60%', background: c.accent, opacity: 0.6, borderRadius: 3, marginBottom: 6 }} />
-          <div style={{ height: 4, width: '85%', background: '#D8D3C6', borderRadius: 3, marginBottom: 4 }} />
-          <div style={{ height: 4, width: '70%', background: '#D8D3C6', borderRadius: 3 }} />
-        </div>
-      </div>
-    )
-  }
-  if (theme.layout === 'minimal') {
-    return (
-      <div style={{ padding: '14px' }}>
-        <div style={{ height: 6, width: '45%', background: c.accent, borderRadius: 3, marginBottom: 10 }} />
-        <div style={{ height: 4, width: '90%', background: '#E4E0D5', borderRadius: 3, marginBottom: 4 }} />
-        <div style={{ height: 4, width: '75%', background: '#E4E0D5', borderRadius: 3, marginBottom: 4 }} />
-        <div style={{ height: 4, width: '60%', background: '#E4E0D5', borderRadius: 3 }} />
-      </div>
-    )
-  }
-  // classic
-  return (
-    <div style={{ padding: '12px' }}>
-      <div style={{ height: '2px', background: c.primary, marginBottom: 8 }} />
-      <div style={{ height: 6, width: '50%', background: c.primary, opacity: 0.8, borderRadius: 3, marginBottom: 8 }} />
-      <div style={{ height: 4, width: '90%', background: '#E4E0D5', borderRadius: 3, marginBottom: 4 }} />
-      <div style={{ height: 4, width: '75%', background: '#E4E0D5', borderRadius: 3 }} />
-    </div>
-  )
+export function MiniPreview({ theme, data }) {
+  return <ScaledResumeThumb templateId={theme.id} data={data} />
 }
 
-export default function TemplateGallery({ selectedId, onSelect, onClose, headerExtra, footer }) {
+export default function TemplateGallery({ selectedId, onSelect, data, compact = false }) {
   const [category, setCategory] = useState('All')
-  const visible = category === 'All' ? TEMPLATES : TEMPLATES.filter((t) => t.category === category)
+  const [query, setQuery] = useState('')
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    return TEMPLATES.filter((t) => {
+      const catOk = category === 'All' || t.category === category
+      const qOk =
+        !q ||
+        t.name.toLowerCase().includes(q) ||
+        t.category.toLowerCase().includes(q) ||
+        (t.layoutLabel || '').toLowerCase().includes(q) ||
+        (t.desc || '').toLowerCase().includes(q)
+      return catOk && qOk
+    })
+  }, [category, query])
 
   return (
-    <div className="modal d-block" style={{ background: 'rgba(22,33,58,0.55)' }} tabIndex="-1">
-      <div className="modal-dialog modal-dialog-centered modal-xl">
-        <div className="modal-content" style={{ borderRadius: '16px', maxHeight: '88vh' }}>
-          <div className="modal-header border-0 pb-0">
-            <div>
-              <h5 className="font-display fw-600 mb-1">Choose a template</h5>
-              <p className="mb-0" style={{ fontSize: '0.82rem', color: 'var(--ink-soft)' }}>25 free templates — every one exports without a watermark.</p>
-            </div>
-            <button type="button" className="btn-close" onClick={onClose} />
-          </div>
-          {headerExtra && <div className="px-4 pt-2">{headerExtra}</div>}
-          <div className="px-4 pt-3 d-flex flex-wrap gap-2">
-            {CATEGORIES.map((cat) => (
-              <button
-                key={cat}
-                className={`btn btn-sm ${category === cat ? 'btn-emerald' : 'btn-outline-ink'}`}
-                onClick={() => setCategory(cat)}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
-          <div className="modal-body" style={{ overflowY: 'auto' }}>
-            <div className="row g-3">
-              {visible.map((t) => (
-                <div className="col-6 col-md-4 col-lg-3" key={t.id}>
-                  <div
-                    className={`template-gallery-card hover-lift ${selectedId === t.id ? 'selected' : ''}`}
-                    onClick={() => onSelect(t.id)}
-                  >
-                    <div className="template-gallery-thumb"><MiniPreview theme={t} /></div>
-                    <div className="p-2">
-                      <div className="d-flex justify-content-between align-items-center">
-                        <span className="fw-600" style={{ fontSize: '0.85rem' }}>{t.name}</span>
-                        {selectedId === t.id && <span style={{ color: 'var(--emerald)', fontSize: '0.9rem' }}>✓</span>}
-                      </div>
-                      <span className="template-tag">{t.category}</span>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-          {footer && <div className="modal-footer border-0 pt-0">{footer}</div>}
+    <div>
+      {/* Filter & Search Bar */}
+      <div className="d-flex flex-column flex-md-row align-items-stretch align-items-md-center justify-content-between gap-3 mb-4">
+        <div className="d-flex flex-wrap gap-2">
+          {CATEGORIES.map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => setCategory(cat)}
+              className={`studio-pill ${category === cat ? 'active' : ''}`}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+        <div className="position-relative" style={{ minWidth: '220px' }}>
+          <Search
+            size={15}
+            style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: '#64748B' }}
+          />
+          <input
+            type="text"
+            className="form-control form-control-sm studio-input ps-5"
+            placeholder="Search templates..."
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
         </div>
       </div>
+
+      {/* Live Scaled A4 Grid */}
+      {filtered.length === 0 ? (
+        <div className="text-center py-5 text-muted">
+          No templates matched &ldquo;{query}&rdquo;. Try clearing your filter.
+        </div>
+      ) : (
+        <div className="row g-3 g-md-4">
+          {filtered.map((t) => {
+            const active = selectedId === t.id
+            return (
+              <div className={compact ? 'col-6 col-md-4 col-lg-3' : 'col-6 col-md-4 col-lg-3'} key={t.id}>
+                <button
+                  type="button"
+                  onClick={() => onSelect(t.id)}
+                  className={`template-studio-card w-100 text-start p-0 border-0 ${active ? 'active' : ''}`}
+                >
+                  <div className="template-studio-preview">
+                    <ScaledResumeThumb templateId={t.id} data={data} />
+                    {t.atsFriendly && (
+                      <span className="template-ats-badge">
+                        <Sparkles size={10} /> ATS
+                      </span>
+                    )}
+                    {active && (
+                      <span className="template-selected-badge">
+                        <Check size={12} strokeWidth={3} /> Active
+                      </span>
+                    )}
+                    <div className="template-studio-hover">
+                      <span>{active ? 'Currently Selected' : 'Use Template'}</span>
+                    </div>
+                  </div>
+                  <div className="p-2.5 p-md-3">
+                    <div className="d-flex align-items-center justify-content-between gap-2">
+                      <span className="fw-bold" style={{ fontSize: '0.92rem', color: '#0F172A' }}>{t.name}</span>
+                      <span
+                        className="text-uppercase fw-semibold"
+                        style={{ fontSize: '0.62rem', letterSpacing: '0.08em', color: '#64748B' }}
+                      >
+                        {t.layoutLabel}
+                      </span>
+                    </div>
+                    <div className="d-flex align-items-center justify-content-between mt-1">
+                      <span style={{ fontSize: '0.72rem', color: '#64748B' }}>{t.category}</span>
+                      <span className="d-inline-flex align-items-center gap-1">
+                        <span
+                          style={{
+                            width: 10,
+                            height: 10,
+                            borderRadius: '50%',
+                            background: t.colors.primary || t.colors.sidebarBg || t.colors.headerBg || t.colors.accent,
+                            display: 'inline-block',
+                          }}
+                        />
+                        <span
+                          style={{
+                            width: 10,
+                            height: 10,
+                            borderRadius: '50%',
+                            background: t.colors.accent,
+                            display: 'inline-block',
+                          }}
+                        />
+                      </span>
+                    </div>
+                  </div>
+                </button>
+              </div>
+            )
+          })}
+        </div>
+      )}
     </div>
   )
 }

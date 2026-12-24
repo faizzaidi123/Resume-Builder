@@ -1,7 +1,13 @@
 import React, { createContext, useContext, useEffect, useState } from 'react'
-import { findUser, saveUser, setSession, getSession, clearSession } from '../utils/storage'
+import { findUser, saveUser, setSession, getSession, clearSession, GUEST_EMAIL } from '../utils/storage.js'
 
 const AuthContext = createContext(null)
+
+export const GUEST_USER = {
+  name: 'Guest Creator',
+  email: GUEST_EMAIL,
+  isGuest: true,
+}
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
@@ -9,7 +15,9 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     const email = getSession()
-    if (email) {
+    if (email === GUEST_EMAIL) {
+      setUser(GUEST_USER)
+    } else if (email) {
       const existing = findUser(email)
       if (existing) setUser(existing)
     }
@@ -36,13 +44,19 @@ export function AuthProvider({ children }) {
     return { ok: true }
   }
 
+  function continueAsGuest() {
+    setSession(GUEST_EMAIL)
+    setUser(GUEST_USER)
+    return GUEST_USER
+  }
+
   function logout() {
     clearSession()
     setUser(null)
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, signup, login, logout }}>
+    <AuthContext.Provider value={{ user, loading, signup, login, continueAsGuest, logout }}>
       {children}
     </AuthContext.Provider>
   )

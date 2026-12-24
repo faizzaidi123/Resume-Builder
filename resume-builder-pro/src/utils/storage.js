@@ -1,11 +1,19 @@
-// All persistence is done via localStorage — no backend, no network calls.
+const USERS_KEY = 'rbp_users'
+const SESSION_KEY = 'rbp_session'
+export const GUEST_EMAIL = 'guest@resumestudio.local'
 
-const USERS_KEY = 'rb_users'
-const SESSION_KEY = 'rb_session'
-const resumesKey = (email) => `rb_resumes_${email}`
+const resumesKey = (email) => `rbp_resumes_${(email || GUEST_EMAIL).toLowerCase()}`
+
+function safeJsonParse(raw, fallback) {
+  try {
+    return raw ? JSON.parse(raw) : fallback
+  } catch {
+    return fallback
+  }
+}
 
 export function getUsers() {
-  return JSON.parse(localStorage.getItem(USERS_KEY) || '[]')
+  return safeJsonParse(localStorage.getItem(USERS_KEY), [])
 }
 
 export function saveUser(user) {
@@ -15,6 +23,7 @@ export function saveUser(user) {
 }
 
 export function findUser(email) {
+  if (!email) return null
   return getUsers().find((u) => u.email.toLowerCase() === email.toLowerCase())
 }
 
@@ -31,11 +40,16 @@ export function clearSession() {
 }
 
 export function getResumes(email) {
-  return JSON.parse(localStorage.getItem(resumesKey(email)) || '[]')
+  return safeJsonParse(localStorage.getItem(resumesKey(email)), [])
 }
 
 export function saveResumes(email, resumes) {
-  localStorage.setItem(resumesKey(email), JSON.stringify(resumes))
+  try {
+    localStorage.setItem(resumesKey(email), JSON.stringify(resumes))
+    return true
+  } catch {
+    return false
+  }
 }
 
 export function upsertResume(email, resume) {
@@ -53,8 +67,24 @@ export function deleteResume(email, id) {
   return resumes
 }
 
+export const DEFAULT_CUSTOMIZATION = {
+  accentColor: '',
+  fontScale: 'md', // sm | md | lg
+  density: 'balanced', // compact | balanced | airy
+  showPhoto: true,
+}
+
 export const emptyResumeData = () => ({
-  personal: { fullName: '', role: '', email: '', phone: '', location: '', website: '', photo: '' },
+  personal: {
+    fullName: '',
+    role: '',
+    email: '',
+    phone: '',
+    location: '',
+    website: '',
+    linkedin: '',
+    photo: '',
+  },
   targetTechnology: '',
   summary: '',
   experience: [],
@@ -65,19 +95,25 @@ export const emptyResumeData = () => ({
   languages: [],
 })
 
-// Fills in any fields missing on resumes saved before a feature was added,
-// so older saved resumes keep working without a migration step.
 export function normalizeResumeData(data) {
   const base = emptyResumeData()
+  const d = data || {}
   return {
     ...base,
-    ...data,
-    personal: { ...base.personal, ...(data.personal || {}) },
-    experience: data.experience || [],
-    education: data.education || [],
-    skills: data.skills || [],
-    projects: data.projects || [],
-    certifications: data.certifications || [],
-    languages: data.languages || [],
+    ...d,
+    personal: { ...base.personal, ...(d.personal || {}) },
+    experience: Array.isArray(d.experience) ? d.experience : [],
+    education: Array.isArray(d.education) ? d.education : [],
+    skills: Array.isArray(d.skills) ? d.skills : [],
+    projects: Array.isArray(d.projects) ? d.projects : [],
+    certifications: Array.isArray(d.certifications) ? d.certifications : [],
+    languages: Array.isArray(d.languages) ? d.languages : [],
+  }
+}
+
+export function normalizeCustomization(c) {
+  return {
+    ...DEFAULT_CUSTOMIZATION,
+    ...(c || {}),
   }
 }

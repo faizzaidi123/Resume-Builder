@@ -1,35 +1,48 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { v4 as uuidv4 } from 'uuid'
+import { Plus, Upload, Search, Copy, Download, Trash2, Edit3, Sparkles, X } from 'lucide-react'
 import Navbar from '../components/Navbar.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
-import { getResumes, upsertResume, deleteResume, emptyResumeData, normalizeResumeData } from '../utils/storage.js'
-import TemplateGallery from '../components/resume/TemplateGallery.jsx'
+import {
+  getResumes, upsertResume, deleteResume, emptyResumeData,
+  normalizeResumeData, normalizeCustomization, DEFAULT_CUSTOMIZATION, GUEST_EMAIL,
+} from '../utils/storage.js'
 import { getTemplate } from '../data/templateThemes.js'
+import { SAMPLE_PRESETS, getSamplePreset } from '../data/sampleResumes.js'
+import { analyzeResumeAts } from '../utils/atsAnalyzer.js'
+import { ScaledResumeThumb } from '../components/resume/TemplateRenderer.jsx'
+import TemplateGallery from '../components/resume/TemplateGallery.jsx'
 
 export default function Dashboard() {
-  const { user } = useAuth()
+  const { user, continueAsGuest } = useAuth()
   const navigate = useNavigate()
   const [resumes, setResumes] = useState([])
+  const [query, setQuery] = useState('')
   const [showModal, setShowModal] = useState(false)
   const [newTitle, setNewTitle] = useState('')
-  const [newTemplate, setNewTemplate] = useState('classic-navy')
+  const [newTemplate, setNewTemplate] = useState('tech-indigo')
+  const [newPreset, setNewPreset] = useState('swe')
   const importInputRef = useRef(null)
 
+  const activeEmail = user?.email || GUEST_EMAIL
+
   useEffect(() => {
-    if (user) setResumes(getResumes(user.email))
-  }, [user])
+    const email = user?.email || continueAsGuest().email
+    setResumes(getResumes(email))
+  }, [user?.email])
 
   function createResume() {
+    const starterData = newPreset === 'blank' ? emptyResumeData() : getSamplePreset(newPreset)
     const resume = {
       id: uuidv4(),
-      title: newTitle || 'Untitled resume',
+      title: newTitle.trim() || (starterData.personal?.fullName ? `${starterData.personal.fullName} — Resume` : 'Untitled Resume'),
       template: newTemplate,
-      data: emptyResumeData(),
+      customization: { ...DEFAULT_CUSTOMIZATION },
+      data: starterData,
       updatedAt: new Date().toISOString(),
     }
-    const updated = upsertResume(user.email, resume)
-    setResumes(updated)
+    setResumes(upsertResume(activeEmail, resume))
     setShowModal(false)
     setNewTitle('')
     navigate(`/builder/${resume.id}`)
@@ -37,12 +50,12 @@ export default function Dashboard() {
 
   function handleDelete(id) {
     if (!confirm('Delete this resume? This cannot be undone.')) return
-    setResumes(deleteResume(user.email, id))
+    setResumes(deleteResume(activeEmail, id))
   }
 
   function handleDuplicate(resume) {
-    const copy = { ...resume, id: uuidv4(), title: `${resume.title} (copy)`, updatedAt: new Date().toISOString() }
-    setResumes(upsertResume(user.email, copy))
+    const copy = { ...resume, id: uuidv4(), title: `${resume.title} (Copy)`, updatedAt: new Date().toISOString() }
+    setResumes(upsertResume(activeEmail, copy))
   }
 
   function handleExport(resume) {
@@ -50,7 +63,7 @@ export default function Dashboard() {
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = `${resume.title.replace(/\s+/g, '_') || 'resume'}.json`
+    a.download = `${(resume.title || 'resume').replace(/[^\w-]+/g, '_')}.json`
     a.click()
     URL.revokeObjectURL(url)
   }
@@ -64,63 +77,111 @@ export default function Dashboard() {
         const parsed = JSON.parse(reader.result)
         const restored = {
           id: uuidv4(),
-          title: parsed.title ? `${parsed.title} (imported)` : 'Imported resume',
+          title: parsed.title ? `${parsed.title} (Imported)` : 'Imported Resume',
           template: getTemplate(parsed.template).id,
+          customization: normalizeCustomization(parsed.customization),
           data: normalizeResumeData(parsed.data || {}),
           updatedAt: new Date().toISOString(),
         }
-        setResumes(upsertResume(user.email, restored))
+        setResumes(upsertResume(activeEmail, restored))
       } catch {
-        alert('This file doesn\'t look like a valid Resume Builder Pro backup.')
+        alert('This file does not look like a valid ResumeStudio Pro JSON backup.')
       }
     }
     reader.readAsText(file)
     e.target.value = ''
   }
 
+  const filtered = resumes.filter((r) =>
+    !query.trim() || (r.title || '').toLowerCase().includes(query.trim().toLowerCase())
+  )
+
   return (
-    <>
-      <Navbar />
-      <div className="container section-tight">
-        <div className="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div className="min-vh-100 d-flex flex-column" style={{ background: '#F8FAFC' }}>
+      <Navbar variant="light" />
+      <main className="container py-5 flex-grow-1">
+        <div className="d-flex flex-column flex-md-row justify-content-between align-items-stretch align-items-md-center gap-3 mb-4">
           <div>
-            <p className="eyebrow mb-1">Dashboard</p>
-            <h1 className="font-display fw-600" style={{ fontSize: '1.9rem' }}>My Resumes</h1>
-            <p style={{ color: 'var(--ink-soft)' }} className="mb-0">Welcome back, {user?.name?.split(' ')[0]}.</p>
+            <span className="eyebrow-studio mb-1">Workspace</span>
+            <h1 className="font-display fw-bold mb-1" style={{ fontSize: '2rem', letterSpacing: '-0.025em' }}>
+              My Resumes
+            </h1>
+            <p className="mb-0" style={{ color: '#64748B', fontSize: '0.9rem' }}>
+              {user?.isGuest ? 'Guest Mode — saved locally in this browser.' : `Welcome back, ${user?.name?.split(' ')[0] || 'Creator'}.`}
+            </p>
           </div>
-          <div className="d-flex gap-2">
-            <button className="btn btn-outline-ink" onClick={() => importInputRef.current?.click()} title="Restore a resume from a downloaded backup file">Import backup</button>
-            <input ref={importInputRef} type="file" accept="application/json" onChange={handleImportFile} style={{ display: 'none' }} />
-            <button className="btn btn-emerald" onClick={() => setShowModal(true)}>+ New resume</button>
+          <div className="d-flex flex-wrap gap-2">
+            <input ref={importInputRef} type="file" accept="application/json" hidden onChange={handleImportFile} />
+            <button type="button" className="btn-studio-outline btn-sm" onClick={() => importInputRef.current?.click()}>
+              <Upload size={14} className="me-1.5" /> Import JSON
+            </button>
+            <button type="button" className="btn-studio-primary btn-sm" onClick={() => setShowModal(true)}>
+              <Plus size={15} className="me-1" /> New Resume
+            </button>
           </div>
         </div>
 
-        {resumes.length === 0 ? (
-          <div className="card-soft p-5 text-center">
-            <h5 className="font-display fw-600 mb-2">You don't have any resumes yet</h5>
-            <p style={{ color: 'var(--ink-soft)' }} className="mb-3">Create your first resume from any of our 25 free templates — it takes about five minutes.</p>
-            <button className="btn btn-emerald mx-auto" style={{ maxWidth: '220px' }} onClick={() => setShowModal(true)}>+ New resume</button>
+        {/* Search */}
+        {resumes.length > 0 && (
+          <div className="position-relative mb-4" style={{ maxWidth: 340 }}>
+            <Search size={15} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: '#64748B' }} />
+            <input
+              type="text"
+              className="form-control studio-input ps-5"
+              placeholder="Search your resumes..."
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </div>
+        )}
+
+        {/* Empty State */}
+        {filtered.length === 0 ? (
+          <div className="text-center p-5 rounded-4" style={{ background: '#FFFFFF', border: '1.5px dashed var(--border-strong)' }}>
+            <Sparkles size={28} color="#4F46E5" className="mb-3" />
+            <h4 className="font-display fw-bold mb-2">
+              {resumes.length === 0 ? 'Create your first studio resume' : 'No matching resumes'}
+            </h4>
+            <p className="mb-4" style={{ color: '#64748B', maxWidth: 420, margin: '0 auto' }}>
+              Start from a curated ATS-ready role preset or a clean slate across 24 live A4 templates.
+            </p>
+            <button type="button" className="btn-studio-primary" onClick={() => setShowModal(true)}>
+              <Plus size={15} className="me-1" /> Create New Resume
+            </button>
           </div>
         ) : (
           <div className="row g-4">
-            {resumes.map((r) => {
-              const theme = getTemplate(r.template)
+            {filtered.map((r) => {
+              const tpl = getTemplate(r.template)
+              const ats = analyzeResumeAts(r.data)
               return (
-                <div className="col-md-6 col-lg-4" key={r.id}>
-                  <div className="resume-card h-100">
-                    <div className="resume-thumb" style={{ background: theme.colors.sidebarBg || theme.colors.band || theme.colors.primary || theme.colors.accent || 'var(--paper-dim)', color: '#fff' }}>
-                      {theme.name} · {theme.category}
-                    </div>
-                    <div className="p-3">
-                      <h6 className="fw-600 mb-1">{r.title}</h6>
-                      <p className="font-mono mb-3" style={{ fontSize: '0.7rem', color: 'var(--ink-soft)' }}>
-                        Updated {new Date(r.updatedAt).toLocaleDateString()}
-                      </p>
-                      <div className="d-flex gap-2">
-                        <button className="btn btn-outline-ink btn-sm flex-grow-1" onClick={() => navigate(`/builder/${r.id}`)}>Edit</button>
-                        <button className="btn btn-outline-ink btn-sm" onClick={() => handleDuplicate(r)} title="Duplicate">⧉</button>
-                        <button className="btn btn-outline-ink btn-sm" onClick={() => handleExport(r)} title="Download backup">⭳</button>
-                        <button className="btn btn-outline-ink btn-sm" onClick={() => handleDelete(r.id)} title="Delete" style={{ color: 'var(--danger)', borderColor: 'var(--danger)' }}>✕</button>
+                <div className="col-sm-6 col-lg-4 col-xl-3" key={r.id}>
+                  <div className="template-studio-card h-100 d-flex flex-column" style={{ cursor: 'default' }}>
+                    <Link to={`/builder/${r.id}`} className="template-studio-preview d-block">
+                      <ScaledResumeThumb templateId={r.template} data={r.data} customization={r.customization} />
+                      <span className="template-ats-badge" style={{ color: ats.color }}>
+                        ATS {ats.score}
+                      </span>
+                      <div className="template-studio-hover">
+                        <span>Open Editor →</span>
+                      </div>
+                    </Link>
+                    <div className="p-3 d-flex flex-column flex-grow-1 justify-content-between">
+                      <div>
+                        <div className="fw-bold text-truncate" style={{ fontSize: '0.94rem', color: '#0F172A' }}>{r.title}</div>
+                        <div style={{ fontSize: '0.73rem', color: '#64748B', marginTop: 2 }}>
+                          {tpl.name} · {new Date(r.updatedAt).toLocaleDateString()}
+                        </div>
+                      </div>
+                      <div className="d-flex align-items-center justify-content-between gap-1 mt-3 pt-2.5" style={{ borderTop: '1px solid var(--border)' }}>
+                        <Link to={`/builder/${r.id}`} className="btn-studio-primary btn-sm py-1 px-2.5" style={{ fontSize: '0.74rem' }}>
+                          <Edit3 size={12} className="me-1" /> Edit
+                        </Link>
+                        <div className="d-flex gap-1">
+                          <button type="button" className="icon-btn-sm" title="Duplicate" onClick={() => handleDuplicate(r)}><Copy size={13} /></button>
+                          <button type="button" className="icon-btn-sm" title="Export JSON" onClick={() => handleExport(r)}><Download size={13} /></button>
+                          <button type="button" className="icon-btn-sm danger" title="Delete" onClick={() => handleDelete(r.id)}><Trash2 size={13} /></button>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -129,30 +190,52 @@ export default function Dashboard() {
             })}
           </div>
         )}
-      </div>
+      </main>
 
+      {/* New Resume Modal */}
       {showModal && (
-        <TemplateGallery
-          selectedId={newTemplate}
-          onSelect={setNewTemplate}
-          onClose={() => setShowModal(false)}
-          headerExtra={
-            <div className="mb-1">
-              <label className="form-label fw-600" style={{ fontSize: '0.85rem' }}>Resume title</label>
-              <input
-                type="text" className="form-control" placeholder="e.g. Product Design — TechCo"
-                value={newTitle} onChange={(e) => setNewTitle(e.target.value)}
-              />
+        <div className="studio-modal-backdrop" onClick={() => setShowModal(false)}>
+          <div className="studio-modal-card" onClick={(e) => e.stopPropagation()}>
+            <div className="d-flex justify-content-between align-items-center mb-3 pb-3" style={{ borderBottom: '1px solid var(--border)' }}>
+              <div>
+                <h4 className="font-display fw-bold mb-0">Create New Resume</h4>
+                <p className="mb-0" style={{ fontSize: '0.82rem', color: '#64748B' }}>Give it a name, optionally load a role preset, and pick a live template.</p>
+              </div>
+              <button type="button" className="icon-btn-sm" onClick={() => setShowModal(false)}><X size={18} /></button>
             </div>
-          }
-          footer={
-            <div className="d-flex justify-content-end gap-2 w-100">
-              <button className="btn btn-outline-ink" onClick={() => setShowModal(false)}>Cancel</button>
-              <button className="btn btn-emerald" onClick={createResume}>Create & start editing</button>
+
+            <div className="row g-3 mb-4">
+              <div className="col-md-6">
+                <label className="editor-label">Resume Title</label>
+                <input
+                  className="form-control studio-input"
+                  placeholder="e.g. Senior Frontend Engineer 2026"
+                  value={newTitle}
+                  onChange={(e) => setNewTitle(e.target.value)}
+                />
+              </div>
+              <div className="col-md-6">
+                <label className="editor-label">Starter Content</label>
+                <select className="form-select studio-input" value={newPreset} onChange={(e) => setNewPreset(e.target.value)}>
+                  {SAMPLE_PRESETS.map((p) => (
+                    <option key={p.id} value={p.id}>Sample: {p.label}</option>
+                  ))}
+                  <option value="blank">Start Completely Blank</option>
+                </select>
+              </div>
             </div>
-          }
-        />
+
+            <TemplateGallery selectedId={newTemplate} onSelect={setNewTemplate} compact />
+
+            <div className="d-flex justify-content-end gap-2 mt-4 pt-3" style={{ borderTop: '1px solid var(--border)' }}>
+              <button type="button" className="btn-studio-outline" onClick={() => setShowModal(false)}>Cancel</button>
+              <button type="button" className="btn-studio-primary" onClick={createResume}>
+                Launch Builder →
+              </button>
+            </div>
+          </div>
+        </div>
       )}
-    </>
+    </div>
   )
 }

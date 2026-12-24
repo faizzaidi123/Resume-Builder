@@ -1,25 +1,27 @@
 import React from 'react'
 
-const stats = [
-  { value: '25', label: 'Free templates' },
-  { value: '0', label: 'Cost, ever' },
-  { value: '5', label: 'Minutes to finish' },
-  { value: '100%', label: 'ATS-friendly structure' },
+const STATS = [
+  { value: '24', label: 'Studio A4 Templates' },
+  { value: '6', label: 'Unique Layout Skeletons' },
+  { value: '0–100', label: 'Live ATS Readiness Score' },
+  { value: '₹0', label: 'Forever Free · Zero Watermark' },
 ]
 
 export default function StatsBar() {
   return (
-    <div style={{ background: 'var(--ink)', color: '#fff' }}>
-      <div className="container py-4">
-        <div className="row text-center g-3">
-          {stats.map((s) => (
+    <section className="stats-ribbon">
+      <div className="container">
+        <div className="row g-3 text-center">
+          {STATS.map((s) => (
             <div className="col-6 col-md-3" key={s.label}>
-              <div className="font-display fw-600" style={{ fontSize: '1.8rem', color: 'var(--gold)' }}>{s.value}</div>
-              <div className="font-mono" style={{ fontSize: '0.7rem', letterSpacing: '0.06em', color: '#C7C4BA', textTransform: 'uppercase' }}>{s.label}</div>
+              <div className="font-display fw-bold" style={{ fontSize: '1.7rem', color: '#0F172A', letterSpacing: '-0.02em' }}>
+                {s.value}
+              </div>
+              <div style={{ fontSize: '0.78rem', color: '#64748B', fontWeight: 500 }}>{s.label}</div>
             </div>
           ))}
         </div>
       </div>
-    </div>
+    </section>
   )
 }

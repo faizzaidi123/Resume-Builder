@@ -1,117 +1,246 @@
 import React from 'react'
 
-function Photo({ photo, shape, size = 84 }) {
-  if (!photo) return null
-  const radius = shape === 'circle' ? '50%' : shape === 'square' ? '6px' : '10px'
-  return <img src={photo} alt="" style={{ width: size, height: size, objectFit: 'cover', borderRadius: radius, border: '3px solid rgba(255,255,255,0.15)' }} />
-}
-
 export default function SidebarLayout({ data, theme }) {
-  const { personal, summary, experience, education, skills, projects, certifications, languages } = data
+  const { personal = {}, summary, experience = [], education = [], skills = [], projects = [], certifications = [], languages = [] } = data || {}
   const c = theme.colors
   const f = theme.fonts
-  const side = theme.side || 'left'
+  const sp = theme.spacing || { pad: '2.2rem 2.2rem', gap: '1.15rem', line: 1.5 }
+  const isRight = theme.side === 'right'
+  const initials = (personal.fullName || 'Your Name')
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() || '')
+    .join('')
 
-  const Sidebar = (
-    <div style={{ width: '34%', background: c.sidebarBg, color: c.sidebarText, padding: '2rem 1.4rem' }}>
-      {theme.photoShape !== 'none' && (
-        <div className="mb-3 d-flex justify-content-center">
-          <Photo photo={personal.photo} shape={theme.photoShape} />
+  const contactItems = [
+    personal.email,
+    personal.phone,
+    personal.location,
+    personal.website,
+    personal.linkedin,
+  ].filter(Boolean)
+
+  const sidebar = (
+    <aside
+      style={{
+        width: '32%',
+        background: c.sidebarBg,
+        color: c.sidebarText,
+        padding: '2rem 1.45rem',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '1.35rem',
+        WebkitPrintColorAdjust: 'exact',
+        printColorAdjust: 'exact',
+      }}
+    >
+      {/* Avatar / Photo */}
+      {theme.showPhoto && (
+        <div style={{ display: 'flex', justifyContent: 'flex-start' }}>
+          {personal.photo ? (
+            <img
+              src={personal.photo}
+              alt=""
+              style={{
+                width: 86,
+                height: 86,
+                objectFit: 'cover',
+                borderRadius: theme.photoShape === 'circle' ? '50%' : '12px',
+                border: `2.5px solid ${c.accent}`,
+              }}
+            />
+          ) : (
+            <div
+              style={{
+                width: 72,
+                height: 72,
+                borderRadius: theme.photoShape === 'circle' ? '50%' : '12px',
+                background: 'rgba(255,255,255,0.1)',
+                border: `2px solid ${c.accent}`,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontFamily: f.display,
+                fontWeight: 700,
+                fontSize: '1.45em',
+                color: c.accent,
+                letterSpacing: '0.04em',
+              }}
+            >
+              {initials || 'YN'}
+            </div>
+          )}
         </div>
       )}
-      <h1 style={{ fontFamily: f.display, fontSize: '1.25rem', margin: 0, textAlign: theme.photoShape !== 'none' ? 'center' : 'left' }}>{personal.fullName || 'Your Name'}</h1>
-      <p style={{ fontSize: '0.82rem', color: c.accent, marginTop: '0.2rem', textAlign: theme.photoShape !== 'none' ? 'center' : 'left' }}>{personal.role || 'Your Target Role'}</p>
 
-      <div className="mt-4">
-        <p style={{ fontFamily: f.display, fontSize: '0.68rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: c.accent }}>Contact</p>
-        {[personal.email, personal.phone, personal.location, personal.website].filter(Boolean).map((item) => (
-          <p key={item} style={{ fontSize: '0.76rem', margin: '0.2rem 0', wordBreak: 'break-word', opacity: 0.9 }}>{item}</p>
-        ))}
-      </div>
-
-      {skills.length > 0 && (
-        <div className="mt-4">
-          <p style={{ fontFamily: f.display, fontSize: '0.68rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: c.accent }}>Skills</p>
-          <div className="d-flex flex-wrap gap-1 mt-1">
-            {skills.map((s) => (
-              <span key={s} style={{ fontSize: '0.7rem', background: 'rgba(255,255,255,0.12)', padding: '0.15rem 0.5rem', borderRadius: '999px' }}>{s}</span>
+      {/* Contact */}
+      {contactItems.length > 0 && (
+        <div>
+          <p style={{ fontFamily: f.display, fontSize: '0.7em', textTransform: 'uppercase', letterSpacing: '0.14em', color: c.accent, fontWeight: 700, margin: '0 0 0.55rem' }}>
+            Contact
+          </p>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+            {contactItems.map((item, i) => (
+              <p key={i} style={{ margin: 0, fontSize: '0.78em', opacity: 0.92, wordBreak: 'break-word', lineHeight: 1.4 }}>
+                {item}
+              </p>
             ))}
           </div>
         </div>
       )}
 
+      {/* Skills */}
+      {skills.length > 0 && (
+        <div>
+          <p style={{ fontFamily: f.display, fontSize: '0.7em', textTransform: 'uppercase', letterSpacing: '0.14em', color: c.accent, fontWeight: 700, margin: '0 0 0.55rem' }}>
+            Skills
+          </p>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.32rem' }}>
+            {skills.map((s, i) => (
+              <span
+                key={i}
+                style={{
+                  fontSize: '0.72em',
+                  background: 'rgba(255,255,255,0.12)',
+                  border: '1px solid rgba(255,255,255,0.14)',
+                  padding: '0.18rem 0.52rem',
+                  borderRadius: '6px',
+                  lineHeight: 1.3,
+                }}
+              >
+                {s}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Education */}
       {education.length > 0 && (
-        <div className="mt-4">
-          <p style={{ fontFamily: f.display, fontSize: '0.68rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: c.accent }}>Education</p>
-          {education.map((ed) => (
-            <div key={ed.id} className="mb-2">
-              <p style={{ fontSize: '0.78rem', margin: 0, fontWeight: 600 }}>{ed.school || 'School'}</p>
-              <p style={{ fontSize: '0.72rem', margin: 0, opacity: 0.85 }}>{ed.degree} {ed.year && `· ${ed.year}`}</p>
+        <div>
+          <p style={{ fontFamily: f.display, fontSize: '0.7em', textTransform: 'uppercase', letterSpacing: '0.14em', color: c.accent, fontWeight: 700, margin: '0 0 0.55rem' }}>
+            Education
+          </p>
+          {education.map((ed, i) => (
+            <div key={ed.id || i} style={{ marginBottom: i < education.length - 1 ? '0.65rem' : 0 }}>
+              <p style={{ fontSize: '0.82em', margin: 0, fontWeight: 700, lineHeight: 1.35 }}>{ed.school || 'Institution'}</p>
+              {ed.degree && <p style={{ fontSize: '0.74em', margin: '0.12rem 0 0', opacity: 0.85, lineHeight: 1.35 }}>{ed.degree}</p>}
+              {ed.year && <p style={{ fontSize: '0.7em', margin: '0.12rem 0 0', color: c.accent, fontFamily: '"IBM Plex Mono", monospace' }}>{ed.year}</p>}
             </div>
           ))}
         </div>
       )}
 
-      {certifications?.length > 0 && (
-        <div className="mt-4">
-          <p style={{ fontFamily: f.display, fontSize: '0.68rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: c.accent }}>Certifications</p>
-          {certifications.map((cert) => (
-            <p key={cert.id} style={{ fontSize: '0.74rem', margin: '0.2rem 0', opacity: 0.9 }}>{cert.name}{cert.year && ` · ${cert.year}`}</p>
+      {/* Certifications */}
+      {certifications.length > 0 && (
+        <div>
+          <p style={{ fontFamily: f.display, fontSize: '0.7em', textTransform: 'uppercase', letterSpacing: '0.14em', color: c.accent, fontWeight: 700, margin: '0 0 0.5rem' }}>
+            Certifications
+          </p>
+          {certifications.map((cert, i) => (
+            <p key={cert.id || i} style={{ fontSize: '0.76em', margin: '0 0 0.35rem', opacity: 0.92, lineHeight: 1.38 }}>
+              {cert.name}{cert.year ? ` · ${cert.year}` : ''}
+            </p>
           ))}
         </div>
       )}
 
-      {languages?.length > 0 && (
-        <div className="mt-4">
-          <p style={{ fontFamily: f.display, fontSize: '0.68rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: c.accent }}>Languages</p>
-          {languages.map((l) => (
-            <p key={l.id} style={{ fontSize: '0.74rem', margin: '0.2rem 0', opacity: 0.9 }}>{l.name} — {l.level}</p>
+      {/* Languages */}
+      {languages.length > 0 && (
+        <div>
+          <p style={{ fontFamily: f.display, fontSize: '0.7em', textTransform: 'uppercase', letterSpacing: '0.14em', color: c.accent, fontWeight: 700, margin: '0 0 0.5rem' }}>
+            Languages
+          </p>
+          {languages.map((l, i) => (
+            <div key={l.id || i} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.76em', marginBottom: '0.28rem', opacity: 0.92 }}>
+              <span>{l.name}</span>
+              {l.level && <span style={{ opacity: 0.72 }}>{l.level}</span>}
+            </div>
           ))}
         </div>
       )}
-    </div>
+    </aside>
   )
 
-  const Main = (
-    <div style={{ width: '66%', padding: '2rem 1.6rem' }}>
+  const main = (
+    <main style={{ flex: 1, padding: sp.pad, minWidth: 0 }}>
+      <header style={{ borderBottom: `2px solid ${c.line}`, paddingBottom: '0.95rem', marginBottom: sp.gap }}>
+        <h1 style={{ fontFamily: f.display, fontSize: '2em', fontWeight: 700, color: c.text, margin: 0, lineHeight: 1.12, letterSpacing: '-0.02em' }}>
+          {personal.fullName || 'Your Full Name'}
+        </h1>
+        <p style={{ margin: '0.28rem 0 0', fontSize: '0.98em', fontWeight: 600, color: c.sidebarBg }}>
+          {personal.role || 'Target Job Title'}
+        </p>
+      </header>
+
       {summary && (
-        <section className="mb-3">
-          <h2 style={{ fontFamily: f.display, fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: c.sidebarBg }}>Profile</h2>
-          <p style={{ fontSize: '0.9rem', lineHeight: 1.55 }}>{summary}</p>
+        <section style={{ marginBottom: sp.gap }}>
+          <h2 style={{ fontFamily: f.display, fontSize: '0.76em', fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: c.sidebarBg, margin: '0 0 0.5rem' }}>
+            Profile
+          </h2>
+          <p style={{ margin: 0, fontSize: '0.91em', color: c.text }}>{summary}</p>
         </section>
       )}
+
       {experience.length > 0 && (
-        <section>
-          <h2 style={{ fontFamily: f.display, fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: c.sidebarBg }}>Experience</h2>
-          {experience.map((exp) => (
-            <div key={exp.id} className="mb-3">
-              <div className="d-flex justify-content-between flex-wrap">
-                <strong style={{ fontSize: '0.94rem' }}>{exp.role || 'Role'}</strong>
-                <span style={{ fontSize: '0.76rem', color: c.muted }}>{exp.start} – {exp.end}</span>
+        <section style={{ marginBottom: sp.gap }}>
+          <h2 style={{ fontFamily: f.display, fontSize: '0.76em', fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: c.sidebarBg, margin: '0 0 0.65rem' }}>
+            Experience
+          </h2>
+          {experience.map((exp, i) => (
+            <div key={exp.id || i} style={{ marginBottom: i < experience.length - 1 ? '0.95rem' : 0, paddingLeft: '0.75rem', borderLeft: `2px solid ${c.accent}` }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '0.5rem', flexWrap: 'wrap' }}>
+                <strong style={{ fontSize: '0.96em', color: c.text }}>{exp.role || 'Role'}</strong>
+                {(exp.start || exp.end) && (
+                  <span style={{ fontFamily: '"IBM Plex Mono", monospace', fontSize: '0.72em', color: c.muted }}>
+                    {exp.start || ''}{exp.start && exp.end ? ' — ' : ''}{exp.end || ''}
+                  </span>
+                )}
               </div>
-              <p style={{ fontSize: '0.8rem', color: c.muted, margin: '0 0 0.2rem' }}>{exp.company || 'Company'}</p>
-              <p style={{ fontSize: '0.86rem', lineHeight: 1.5, whiteSpace: 'pre-line', margin: 0 }}>{exp.description}</p>
+              {exp.company && <p style={{ margin: '0.1rem 0 0', fontSize: '0.84em', fontWeight: 600, color: c.sidebarBg }}>{exp.company}</p>}
+              {exp.description && (
+                <p style={{ margin: '0.32rem 0 0', fontSize: '0.87em', whiteSpace: 'pre-line', color: c.text }}>
+                  {exp.description}
+                </p>
+              )}
             </div>
           ))}
         </section>
       )}
-      {projects?.length > 0 && (
-        <section className="mt-3">
-          <h2 style={{ fontFamily: f.display, fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: c.sidebarBg }}>Projects</h2>
-          {projects.map((p) => (
-            <div key={p.id} className="mb-2">
-              <strong style={{ fontSize: '0.9rem' }}>{p.name}</strong>{p.link && <span style={{ fontSize: '0.78rem', color: c.muted }}> — {p.link}</span>}
-              <p style={{ fontSize: '0.84rem', lineHeight: 1.5, margin: '0.15rem 0 0' }}>{p.description}</p>
+
+      {projects.length > 0 && (
+        <section>
+          <h2 style={{ fontFamily: f.display, fontSize: '0.76em', fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: c.sidebarBg, margin: '0 0 0.6rem' }}>
+            Projects
+          </h2>
+          {projects.map((pr, i) => (
+            <div key={pr.id || i} style={{ marginBottom: i < projects.length - 1 ? '0.7rem' : 0 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '0.5rem', flexWrap: 'wrap' }}>
+                <strong style={{ fontSize: '0.92em', color: c.text }}>{pr.name || 'Project'}</strong>
+                {pr.link && <span style={{ fontSize: '0.72em', color: c.muted }}>{pr.link}</span>}
+              </div>
+              {pr.description && <p style={{ margin: '0.18rem 0 0', fontSize: '0.85em', color: c.muted }}>{pr.description}</p>}
             </div>
           ))}
         </section>
       )}
-    </div>
+    </main>
   )
 
   return (
-    <div className="resume-paper p-0" style={{ fontFamily: f.body, color: c.text, display: 'flex' }}>
-      {side === 'left' ? <>{Sidebar}{Main}</> : <>{Main}{Sidebar}</>}
+    <div
+      className="resume-paper"
+      style={{
+        display: 'flex',
+        flexDirection: 'row',
+        padding: 0,
+        fontFamily: f.body,
+        color: c.text,
+        fontSize: `${13 * (theme.scale || 1)}px`,
+        lineHeight: sp.line,
+      }}
+    >
+      {isRight ? <>{main}{sidebar}</> : <>{sidebar}{main}</>}
     </div>
   )
 }

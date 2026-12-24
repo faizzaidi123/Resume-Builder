@@ -1,25 +1,49 @@
 import React from 'react'
+import { Star } from 'lucide-react'
 
-const quotes = [
-  { name: 'Priya Sharma', role: 'Marketing Coordinator', text: 'I rebuilt my resume for three different roles in one afternoon. The live preview made tailoring each version painless.' },
-  { name: 'Marcus Webb', role: 'Backend Engineer', text: 'Finally a builder that doesn\'t ask for a card before letting me download the PDF. The Modern template looked sharp.' },
-  { name: 'Elena Kovač', role: 'Recent Graduate', text: 'The Classic template got my resume past two ATS screens that had rejected my old one. Genuinely useful.' },
+const QUOTES = [
+  {
+    name: 'Rohan Kulkarni',
+    role: 'Frontend Engineer · Bengaluru',
+    text: 'The Linear Tech layout and live ATS matcher helped me spot 5 missing keywords right before applying. Cleanest free builder I have used.',
+  },
+  {
+    name: 'Ananya Verma',
+    role: 'Product Manager · Gurugram',
+    text: 'Being able to switch between real A4 previews — without fake grey bars or a surprise PDF paywall — saved me an entire evening.',
+  },
+  {
+    name: 'Karan Malhotra',
+    role: 'UI/UX Designer · Mumbai',
+    text: 'The typography, spacing density control, and custom accent swatches actually feel like a design tool, not an outdated form.',
+  },
 ]
 
 export default function Testimonials() {
   return (
-    <section className="section">
+    <section className="studio-section">
       <div className="container">
-        <p className="eyebrow mb-2">Testimonials</p>
-        <h2 className="font-display fw-600 mb-5" style={{ fontSize: '2.1rem' }}>People who got hired using it</h2>
+        <div className="text-center mb-5">
+          <span className="eyebrow-studio mb-2">Community Feedback</span>
+          <h2 className="font-display fw-bold" style={{ fontSize: 'clamp(1.7rem, 3vw, 2.2rem)', letterSpacing: '-0.025em' }}>
+            Designed for clarity, built for results
+          </h2>
+        </div>
         <div className="row g-4">
-          {quotes.map((q) => (
+          {QUOTES.map((q) => (
             <div className="col-md-4" key={q.name}>
-              <div className="card-soft h-100 p-4">
-                <p className="font-display" style={{ fontSize: '1.05rem', lineHeight: 1.5 }}>&ldquo;{q.text}&rdquo;</p>
-                <div className="mt-3">
-                  <div className="fw-600">{q.name}</div>
-                  <div className="font-mono" style={{ fontSize: '0.72rem', color: 'var(--ink-soft)' }}>{q.role}</div>
+              <div className="feature-studio-card d-flex flex-column justify-content-between">
+                <div>
+                  <div className="d-flex gap-1 mb-3">
+                    {[1, 2, 3, 4, 5].map((i) => <Star key={i} size={14} fill="#D4A853" color="#D4A853" />)}
+                  </div>
+                  <p style={{ fontSize: '0.92rem', color: '#334155', lineHeight: 1.65 }}>
+                    &ldquo;{q.text}&rdquo;
+                  </p>
+                </div>
+                <div className="mt-3 pt-3" style={{ borderTop: '1px solid var(--border)' }}>
+                  <div className="fw-bold" style={{ fontSize: '0.88rem', color: '#0F172A' }}>{q.name}</div>
+                  <div style={{ fontSize: '0.76rem', color: '#64748B' }}>{q.role}</div>
                 </div>
               </div>
             </div>

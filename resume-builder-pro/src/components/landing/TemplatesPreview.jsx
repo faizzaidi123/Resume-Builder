@@ -1,47 +1,73 @@
-import React from 'react'
-import { Link } from 'react-router-dom'
-import { TEMPLATES } from '../../data/templateThemes.js'
-import { MiniPreview } from '../resume/TemplateGallery.jsx'
-
-const showcase = TEMPLATES.filter((t) =>
-  ['classic-navy', 'sidebar-ocean', 'band-crimson', 'minimal-ink', 'sidebar-plum', 'band-mint', 'classic-slate', 'sidebar-graphite'].includes(t.id)
-)
+import React, { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { ArrowRight, Sparkles } from 'lucide-react'
+import { TEMPLATES, CATEGORIES } from '../../data/templateThemes.js'
+import { ScaledResumeThumb } from '../resume/TemplateRenderer.jsx'
 
 export default function TemplatesPreview() {
+  const navigate = useNavigate()
+  const [cat, setCat] = useState('All')
+
+  const shown = TEMPLATES.filter((t) => cat === 'All' || t.category === cat).slice(0, 8)
+
   return (
-    <section className="section" id="templates">
+    <section className="studio-section" id="templates">
       <div className="container">
-        <div className="row mb-5 align-items-end">
+        <div className="row mb-4 align-items-end g-3">
           <div className="col-lg-7">
-            <p className="eyebrow mb-2">Templates</p>
-            <h2 className="font-display fw-600" style={{ fontSize: '2.1rem' }}>25 layouts. All free. All ATS-tested.</h2>
-            <p style={{ color: 'var(--ink-soft)' }} className="mb-0">
-              Five structural layouts — Classic, Sidebar, Header Band, and Minimal — each offered in five curated color
-              and typography pairings, so your resume looks designed, not templated.
+            <span className="eyebrow-studio mb-2"><Sparkles size={13} /> Live Template Gallery</span>
+            <h2 className="font-display fw-bold mb-2" style={{ fontSize: 'clamp(1.85rem, 3.2vw, 2.5rem)', letterSpacing: '-0.025em' }}>
+              Real A4 designs. Zero fake mockups.
+            </h2>
+            <p className="mb-0" style={{ color: '#475569', maxWidth: 600 }}>
+              Every card below is a real miniature render of the actual template engine. Click any design to open it instantly in the editor.
             </p>
           </div>
-          <div className="col-lg-5 text-lg-end mt-3 mt-lg-0">
-            <Link to="/signup" className="btn btn-emerald">Browse all 25 templates</Link>
+          <div className="col-lg-5 text-lg-end">
+            <Link to="/templates" className="btn-studio-outline">
+              Browse all 24 templates <ArrowRight size={15} className="ms-1.5" />
+            </Link>
           </div>
         </div>
-        <div className="row g-4">
-          {showcase.map((t) => (
-            <div className="col-6 col-md-3" key={t.id}>
-              <div className="card-soft hover-lift h-100 overflow-hidden">
-                <div className="template-gallery-thumb" style={{ height: '110px' }}><MiniPreview theme={t} /></div>
-                <div className="p-3">
-                  <div className="d-flex justify-content-between align-items-center mb-1">
-                    <span className="fw-600" style={{ fontSize: '0.88rem' }}>{t.name}</span>
+
+        <div className="d-flex flex-wrap gap-2 mb-4">
+          {CATEGORIES.slice(0, 7).map((c) => (
+            <button key={c} type="button" onClick={() => setCat(c)} className={`studio-pill ${cat === c ? 'active' : ''}`}>
+              {c}
+            </button>
+          ))}
+        </div>
+
+        <div className="row g-3 g-md-4">
+          {shown.map((t) => (
+            <div className="col-6 col-md-4 col-lg-3" key={t.id}>
+              <button
+                type="button"
+                onClick={() => navigate(`/builder/new?template=${t.id}`)}
+                className="template-studio-card w-100 text-start p-0 border-0 h-100"
+              >
+                <div className="template-studio-preview">
+                  <ScaledResumeThumb templateId={t.id} />
+                  {t.atsFriendly && (
+                    <span className="template-ats-badge"><Sparkles size={10} /> ATS</span>
+                  )}
+                  <div className="template-studio-hover">
+                    <span>Use {t.name} →</span>
                   </div>
-                  <span className="template-tag">{t.category}</span>
                 </div>
-              </div>
+                <div className="p-3">
+                  <div className="d-flex justify-content-between align-items-center">
+                    <span className="fw-bold" style={{ fontSize: '0.94rem', color: '#0F172A' }}>{t.name}</span>
+                    <span className="text-uppercase fw-semibold" style={{ fontSize: '0.6rem', letterSpacing: '0.08em', color: '#64748B' }}>
+                      {t.layoutLabel}
+                    </span>
+                  </div>
+                  <div style={{ fontSize: '0.74rem', color: '#64748B', marginTop: 2 }}>{t.category}</div>
+                </div>
+              </button>
             </div>
           ))}
         </div>
-        <p className="text-center mt-4" style={{ color: 'var(--ink-soft)', fontSize: '0.9rem' }}>
-          + 17 more layouts, all unlocked from your first resume — no premium tier.
-        </p>
       </div>
     </section>
   )

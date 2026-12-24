@@ -1,30 +1,40 @@
 import React from 'react'
+import { Sparkles, Palette, ShieldCheck, Layers, Target, Printer } from 'lucide-react'
 
-const features = [
-  { title: '25 professional templates', desc: 'Five layouts — Classic, Sidebar, Header Band, Minimal — each in five color and font pairings.' },
-  { title: 'Profile photo support', desc: 'Add a headshot in one click; every template places it cleanly, or hide it for pure-ATS layouts.' },
-  { title: 'Skills, auto-suggested', desc: 'Pick your role or technology and relevant skills appear as tappable chips — no typing required.' },
-  { title: 'Live preview', desc: 'Every field you fill updates your resume instantly on the page beside it.' },
-  { title: 'One-click PDF export', desc: 'Download a print-ready PDF whenever you like — no limits, no watermark.' },
-  { title: 'Autosave to your browser', desc: 'Your drafts save locally as you type, so refreshing never costs you progress.' },
+const FEATURES = [
+  { icon: Layers, title: '6 Genuine Layout Engines', desc: 'Executive Split, Modern Tech, Left/Right Sidebar, Header Band, Classic ATS & Swiss Minimal — not just color swaps.' },
+  { icon: Sparkles, title: 'Real-Time ATS Scoring', desc: 'Instant 0–100 score analyzing quantified metrics, action verbs, summary depth, contact completeness, and skills.' },
+  { icon: Target, title: 'Job Description Matcher', desc: 'Paste any job post to surface matched and missing keywords right beside your live resume editor.' },
+  { icon: Palette, title: 'Custom Accent, Font & Density', desc: 'Personalize brand color, spacing density (Compact / Balanced / Airy), and font scale with auto-save.' },
+  { icon: Printer, title: 'Exact A4 Print PDF Export', desc: 'True vector text PDF export via print CSS — crisp typography, accurate colors, and zero watermark.' },
+  { icon: ShieldCheck, title: 'Privacy-First Local Storage', desc: 'Your personal resume stays in your browser. Use Guest Mode immediately or save multiple versions locally.' },
 ]
 
 export default function Features() {
   return (
-    <section className="section" style={{ background: 'var(--paper-dim)' }}>
+    <section className="studio-section" id="features">
       <div className="container">
-        <p className="eyebrow mb-2">Features</p>
-        <h2 className="font-display fw-600 mb-5" style={{ fontSize: '2.1rem' }}>Everything you need, nothing you have to pay for</h2>
+        <div className="row mb-5 align-items-end">
+          <div className="col-lg-7">
+            <span className="eyebrow-studio mb-2">Studio Features</span>
+            <h2 className="font-display fw-bold mb-0" style={{ fontSize: 'clamp(1.75rem, 3vw, 2.35rem)', letterSpacing: '-0.025em' }}>
+              Everything a modern job search needs — built without clutter.
+            </h2>
+          </div>
+        </div>
         <div className="row g-4">
-          {features.map((f, i) => (
-            <div className="col-md-6 col-lg-4" key={f.title}>
-              <div className="card-soft hover-lift h-100 p-4">
-                <span className="font-mono" style={{ fontSize: '0.75rem', color: 'var(--emerald)' }}>{String(i + 1).padStart(2, '0')}</span>
-                <h5 className="font-display fw-600 mt-2 mb-2">{f.title}</h5>
-                <p className="mb-0" style={{ color: 'var(--ink-soft)', fontSize: '0.92rem' }}>{f.desc}</p>
+          {FEATURES.map((f) => {
+            const Icon = f.icon
+            return (
+              <div className="col-md-6 col-lg-4" key={f.title}>
+                <div className="feature-studio-card">
+                  <span className="feature-icon-box"><Icon size={20} /></span>
+                  <h5 className="font-display fw-bold mb-2" style={{ fontSize: '1.05rem' }}>{f.title}</h5>
+                  <p className="mb-0" style={{ fontSize: '0.88rem', color: '#475569', lineHeight: 1.6 }}>{f.desc}</p>
+                </div>
               </div>
-            </div>
-          ))}
+            )
+          })}
         </div>
       </div>
     </section>

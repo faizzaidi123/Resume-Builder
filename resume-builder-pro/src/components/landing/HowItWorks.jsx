@@ -1,30 +1,53 @@
 import React from 'react'
+import { LayoutTemplate, SlidersHorizontal, Download } from 'lucide-react'
 
-const steps = [
-  { n: '01', title: 'Pick a template', desc: 'Choose from 25 free layouts across Classic, Sidebar, Header Band, and Minimal styles.' },
-  { n: '02', title: 'Fill in your details', desc: 'Add your experience, education, and a photo. Skills suggest themselves based on your role.' },
-  { n: '03', title: 'Download your PDF', desc: 'Export a polished, ATS-ready PDF in one click — no watermark, no paywall.' },
+const STEPS = [
+  {
+    num: '01',
+    icon: LayoutTemplate,
+    title: 'Pick a studio A4 layout',
+    desc: 'Choose from 24 curated themes across 6 genuinely distinct layouts — Executive, Tech, Sidebar, Band, Classic, and Swiss Minimal.',
+  },
+  {
+    num: '02',
+    icon: SlidersHorizontal,
+    title: 'Customize & boost your ATS score',
+    desc: 'Add experience with metric prompts, pick one-click role skills, tweak accent colors, and paste any job description to match keywords.',
+  },
+  {
+    num: '03',
+    icon: Download,
+    title: 'Export print-exact A4 PDF',
+    desc: 'Download a crisp, selectable-text PDF or copy ATS plain text instantly — zero watermarks, zero paywalls, zero surprise fees.',
+  },
 ]
 
 export default function HowItWorks() {
   return (
-    <section className="section">
+    <section className="studio-section-alt">
       <div className="container">
-        <p className="eyebrow mb-2 text-center">How it works</p>
-        <h2 className="font-display fw-600 mb-5 text-center" style={{ fontSize: '2.1rem' }}>Three steps to a finished resume</h2>
+        <div className="text-center mb-5">
+          <span className="eyebrow-studio mb-2">How it works</span>
+          <h2 className="font-display fw-bold" style={{ fontSize: 'clamp(1.75rem, 3vw, 2.3rem)', letterSpacing: '-0.025em' }}>
+            From blank page to hired in three steps
+          </h2>
+        </div>
         <div className="row g-4">
-          {steps.map((s, i) => (
-            <div className="col-md-4" key={s.n}>
-              <div className="position-relative">
-                <span className="font-display" style={{ fontSize: '3rem', color: 'var(--paper-dim)', fontWeight: 700, WebkitTextStroke: '1px var(--line)' }}>{s.n}</span>
-                <h5 className="font-display fw-600 mt-2 mb-2">{s.title}</h5>
-                <p style={{ color: 'var(--ink-soft)', fontSize: '0.92rem' }}>{s.desc}</p>
-                {i < steps.length - 1 && (
-                  <div className="d-none d-md-block" style={{ position: 'absolute', top: '1.6rem', left: '105%', width: '30%', borderTop: '2px dashed var(--line)' }} />
-                )}
+          {STEPS.map((s) => {
+            const Icon = s.icon
+            return (
+              <div className="col-md-4" key={s.num}>
+                <div className="feature-studio-card">
+                  <div className="d-flex justify-content-between align-items-center mb-3">
+                    <span className="feature-icon-box mb-0"><Icon size={20} /></span>
+                    <span className="font-mono fw-bold" style={{ fontSize: '0.85rem', color: '#94A3B8' }}>{s.num}</span>
+                  </div>
+                  <h5 className="font-display fw-bold mb-2" style={{ fontSize: '1.1rem' }}>{s.title}</h5>
+                  <p className="mb-0" style={{ fontSize: '0.9rem', color: '#475569', lineHeight: 1.6 }}>{s.desc}</p>
+                </div>
               </div>
-            </div>
-          ))}
+            )
+          })}
         </div>
       </div>
     </section>

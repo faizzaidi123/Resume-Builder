@@ -1,47 +1,50 @@
 import React from 'react'
+import { Link } from 'react-router-dom'
+import { Check, ArrowRight } from 'lucide-react'
 
-const rows = [
-  { label: '25 templates, all free', us: true, others: false },
-  { label: 'Unlimited PDF downloads', us: true, others: false },
-  { label: 'No watermark', us: true, others: false },
-  { label: 'Photo + auto-suggested skills', us: true, others: false },
-  { label: 'ATS-friendly formatting', us: true, others: true },
-  { label: 'No credit card required', us: true, others: false },
+const POINTS = [
+  'Zero paywalls, zero subscriptions, zero hidden export fees',
+  'All 24 templates render live with your real content before you choose',
+  'Auto-saves every edit, reorder, color tweak, and template switch',
+  'Built-in 5 role starter presets (Software Engineer, PM, Designer, Executive, Graduate)',
+  'Full mobile & desktop studio editing with native print-exact A4 PDF output',
 ]
 
 export default function WhyChooseUs() {
   return (
-    <section className="section">
+    <section className="studio-section-alt">
       <div className="container">
-        <div className="row align-items-center g-5">
-          <div className="col-lg-5">
-            <p className="eyebrow mb-2">Why choose us</p>
-            <h2 className="font-display fw-600 mb-3" style={{ fontSize: '2.1rem' }}>
-              Other builders charge you to download your own resume. We don't.
-            </h2>
-            <p style={{ color: 'var(--ink-soft)' }}>
-              Tools like Canva, Novoresume, Zety, and Resume.io lock finished resumes behind a subscription.
-              Resume Builder Pro keeps every template, every section, and every export free — permanently.
-            </p>
-          </div>
-          <div className="col-lg-7">
-            <div className="card-soft p-4">
-              <div className="d-flex fw-600 pb-2 mb-2" style={{ borderBottom: '1px solid var(--line)' }}>
-                <div className="flex-grow-1">Capability</div>
-                <div style={{ width: '90px' }} className="text-center">Us</div>
-                <div style={{ width: '90px' }} className="text-center">Others</div>
+        <div
+          className="p-4 p-md-5 rounded-4 position-relative overflow-hidden"
+          style={{
+            background: 'radial-gradient(65% 80% at 88% 20%, rgba(79,70,229,0.34), transparent 65%), #0B101B',
+            color: '#F8FAFC',
+          }}
+        >
+          <div className="row align-items-center g-4">
+            <div className="col-lg-7">
+              <span className="eyebrow-studio mb-2" style={{ color: '#6EE7B7' }}>Why ResumeStudio Pro</span>
+              <h2 className="font-display fw-bold mb-3" style={{ fontSize: 'clamp(1.7rem, 3vw, 2.3rem)', letterSpacing: '-0.025em' }}>
+                Stop paying ₹999 just to download your own PDF.
+              </h2>
+              <ul className="list-unstyled d-flex flex-column gap-2.5 mb-0">
+                {POINTS.map((p) => (
+                  <li key={p} className="d-flex align-items-start gap-2.5" style={{ fontSize: '0.93rem', color: '#CBD5E1' }}>
+                    <span className="d-inline-flex align-items-center justify-content-center rounded-circle flex-shrink-0 mt-0.5" style={{ width: 20, height: 20, background: 'rgba(16,185,129,0.2)', color: '#6EE7B7' }}>
+                      <Check size={12} strokeWidth={3} />
+                    </span>
+                    {p}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="col-lg-5 text-lg-end">
+              <Link to="/builder/new?template=exec-obsidian&preset=swe" className="btn-studio-emerald">
+                Open Live Studio Now <ArrowRight size={16} className="ms-2" />
+              </Link>
+              <div className="mt-2.5" style={{ fontSize: '0.78rem', color: '#94A3B8' }}>
+                No credit card · No login required
               </div>
-              {rows.map((r) => (
-                <div className="d-flex align-items-center py-2" key={r.label} style={{ borderBottom: '1px solid var(--line)' }}>
-                  <div className="flex-grow-1" style={{ fontSize: '0.92rem' }}>{r.label}</div>
-                  <div style={{ width: '90px' }} className="text-center">
-                    <span style={{ color: 'var(--emerald)', fontWeight: 700 }}>{r.us ? '✓' : '—'}</span>
-                  </div>
-                  <div style={{ width: '90px' }} className="text-center">
-                    <span style={{ color: r.others ? 'var(--ink-soft)' : 'var(--danger)' }}>{r.others ? '✓' : '✕'}</span>
-                  </div>
-                </div>
-              ))}
             </div>
           </div>
         </div>
