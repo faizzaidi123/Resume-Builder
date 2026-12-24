@@ -3,7 +3,7 @@ import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom'
 import { v4 as uuidv4 } from 'uuid'
 import {
   ArrowLeft, Check, Download, FileJson, Copy, LayoutTemplate, Palette,
-  Sparkles, ZoomIn, ZoomOut, Maximize2, X, Wand2, RotateCcw,
+  Sparkles, ZoomIn, ZoomOut, Maximize2, X, Wand2, RotateCcw, MoreVertical,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext.jsx'
 import {
@@ -30,14 +30,17 @@ export default function Builder({ isNew = false }) {
   const [showStyle, setShowStyle] = useState(false)
   const [showPresets, setShowPresets] = useState(false)
   const [showExport, setShowExport] = useState(false)
+  const [showMore, setShowMore] = useState(false)
   const [formTab, setFormTab] = useState('personal')
   const [mobilePane, setMobilePane] = useState('edit') // edit | preview | ats
   const [copiedText, setCopiedText] = useState(false)
 
   // Zoom state (null = Auto Fit)
   const canvasRef = useRef(null)
+  const paperFrameRef = useRef(null)
   const [zoomMode, setZoomMode] = useState('fit')
   const [autoScale, setAutoScale] = useState(0.75)
+  const [paperHeight, setPaperHeight] = useState(1123)
 
   const activeEmail = user?.email || GUEST_EMAIL
 
@@ -114,8 +117,9 @@ export default function Builder({ isNew = false }) {
     const el = canvasRef.current
     if (!el) return
     const calc = () => {
-      const avail = Math.max(260, el.clientWidth - 40)
-      const next = Math.min(1.0, Math.max(0.35, avail / A4_WIDTH_PX))
+      const pad = el.clientWidth < 640 ? 20 : 44
+      const avail = Math.max(240, el.clientWidth - pad)
+      const next = Math.min(1.0, Math.max(0.32, avail / A4_WIDTH_PX))
       setAutoScale(Number(next.toFixed(3)))
     }
     calc()
@@ -127,6 +131,30 @@ export default function Builder({ isNew = false }) {
     window.addEventListener('resize', calc)
     return () => window.removeEventListener('resize', calc)
   }, [mobilePane])
+
+  // Track exact rendered A4 paper height to eliminate empty vertical void under scaled wrapper
+  useEffect(() => {
+    const frame = paperFrameRef.current
+    if (!frame) return
+    const measure = () => {
+      const h = frame.scrollHeight || frame.offsetHeight || 1123
+      if (h > 200) setPaperHeight(h)
+    }
+    measure()
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(measure)
+      ro.observe(frame)
+      return () => ro.disconnect()
+    }
+  }, [resume?.template, resume?.data, resume?.customization, mobilePane])
+
+  const anyPopoverOpen = showStyle || showPresets || showExport || showMore
+  const closeAllPopovers = () => {
+    setShowStyle(false)
+    setShowPresets(false)
+    setShowExport(false)
+    setShowMore(false)
+  }
 
   const effectiveScale = zoomMode === 'fit' ? autoScale : zoomMode
   const ats = useMemo(() => (resume ? analyzeResumeAts(resume.data) : null), [resume])
@@ -160,9 +188,11 @@ export default function Builder({ isNew = false }) {
     const nextData = presetId === 'blank' ? emptyResumeData() : getSamplePreset(presetId)
     setResume((prev) => ({ ...prev, data: nextData }))
     setShowPresets(false)
+    setShowMore(false)
   }
 
   function handlePrintPdf() {
+    closeAllPopovers()
     handleSaveImmediate()
     window.print()
   }
@@ -176,6 +206,7 @@ export default function Builder({ isNew = false }) {
     a.click()
     URL.revokeObjectURL(url)
     setShowExport(false)
+    setShowMore(false)
   }
 
   async function handleCopyPlainText() {
@@ -186,35 +217,39 @@ export default function Builder({ isNew = false }) {
       setTimeout(() => setCopiedText(false), 1800)
     } catch {}
     setShowExport(false)
+    setShowMore(false)
   }
 
   return (
     <div className="builder-studio d-flex flex-column">
+      {anyPopoverOpen && (
+        <div className="studio-popover-backdrop no-print" onClick={closeAllPopovers} />
+      )}
       {/* Studio Top Bar */}
       <header className="builder-topbar no-print">
-        <div className="d-flex align-items-center gap-2 gap-md-3" style={{ minWidth: 0 }}>
-          <Link to="/dashboard" className="builder-back-link" title="Back to Dashboard">
+        <div className="d-flex align-items-center gap-1.5 gap-sm-2 gap-md-3 flex-grow-1" style={{ minWidth: 0 }}>
+          <Link to="/dashboard" className="builder-back-link flex-shrink-0" title="Back to Dashboard">
             <ArrowLeft size={16} />
             <span className="d-none d-sm-inline">Dashboard</span>
           </Link>
-          <span className="builder-divider d-none d-sm-block" />
+          <span className="builder-divider d-none d-sm-block flex-shrink-0" />
           <input
             className="builder-title-input"
             value={resume.title}
             onChange={(e) => setResume({ ...resume, title: e.target.value })}
             aria-label="Resume title"
           />
-          <span className={`save-pill d-none d-lg-inline-flex ${saveState === 'saving' ? 'saving' : ''}`}>
+          <span className={`save-pill d-none d-lg-inline-flex flex-shrink-0 ${saveState === 'saving' ? 'saving' : ''}`}>
             {saveState === 'saving' ? 'Saving…' : <><Check size={12} /> Saved</>}
           </span>
         </div>
 
-        <div className="d-flex align-items-center gap-1.5 gap-md-2 position-relative">
+        <div className="d-flex align-items-center gap-1 gap-sm-1.5 gap-md-2 position-relative flex-shrink-0">
           {/* ATS Badge */}
           <button
             type="button"
             className="btn-topbar-ghost d-none d-md-inline-flex"
-            onClick={() => { setFormTab('ats'); setMobilePane('ats') }}
+            onClick={() => { closeAllPopovers(); setFormTab('ats'); setMobilePane('ats') }}
             title="Open ATS Analyzer"
           >
             <Sparkles size={14} color={ats?.color} />
@@ -226,7 +261,9 @@ export default function Builder({ isNew = false }) {
           <button
             type="button"
             className="btn-topbar-ghost"
-            onClick={() => { setShowGallery(true); setShowStyle(false); setShowPresets(false); setShowExport(false) }}
+            onClick={() => { closeAllPopovers(); setShowGallery(true) }}
+            title="Switch Template"
+            aria-label="Switch template"
           >
             <LayoutTemplate size={14} />
             <span className="d-none d-sm-inline">{currentTheme.name}</span>
@@ -237,8 +274,9 @@ export default function Builder({ isNew = false }) {
             <button
               type="button"
               className="btn-topbar-ghost"
-              onClick={() => { setShowStyle((v) => !v); setShowPresets(false); setShowExport(false) }}
+              onClick={() => { const next = !showStyle; closeAllPopovers(); setShowStyle(next) }}
               title="Customize Colors, Size & Spacing"
+              aria-label="Customize style"
             >
               <Palette size={14} />
               <span className="d-none d-md-inline">Style</span>
@@ -315,7 +353,7 @@ export default function Builder({ isNew = false }) {
             <button
               type="button"
               className="btn-topbar-ghost"
-              onClick={() => { setShowPresets((v) => !v); setShowStyle(false); setShowExport(false) }}
+              onClick={() => { const next = !showPresets; closeAllPopovers(); setShowPresets(next) }}
             >
               <Wand2 size={14} />
               <span>Samples</span>
@@ -341,7 +379,7 @@ export default function Builder({ isNew = false }) {
             <button
               type="button"
               className="btn-topbar-ghost"
-              onClick={() => { setShowExport((v) => !v); setShowStyle(false); setShowPresets(false) }}
+              onClick={() => { const next = !showExport; closeAllPopovers(); setShowExport(next) }}
             >
               <FileJson size={14} />
               <span>{copiedText ? 'Copied!' : 'Export'}</span>
@@ -361,11 +399,51 @@ export default function Builder({ isNew = false }) {
             )}
           </div>
 
+          {/* Mobile / Tablet Overflow Menu (Samples + Export + Save status) */}
+          <div className="position-relative d-lg-none">
+            <button
+              type="button"
+              className="btn-topbar-ghost"
+              onClick={() => { const next = !showMore; closeAllPopovers(); setShowMore(next) }}
+              title="More actions"
+              aria-label="More actions"
+            >
+              <MoreVertical size={15} />
+            </button>
+            {showMore && (
+              <div className="studio-popover" style={{ width: 248 }}>
+                <div className="d-flex justify-content-between align-items-center mb-2 pb-2" style={{ borderBottom: '1px solid var(--border)' }}>
+                  <span className={`save-pill d-inline-flex ${saveState === 'saving' ? 'saving' : ''}`}>
+                    {saveState === 'saving' ? 'Saving…' : <><Check size={12} /> Saved</>}
+                  </span>
+                  <button type="button" className="btn-close-mini" onClick={() => setShowMore(false)} aria-label="Close menu"><X size={14} /></button>
+                </div>
+                <div className="popover-label mt-1">Export &amp; Backup</div>
+                <button type="button" className="popover-menu-item" onClick={handleCopyPlainText}>
+                  <Copy size={14} className="me-2" /> Copy ATS Plain Text
+                </button>
+                <button type="button" className="popover-menu-item" onClick={handleExportJSON}>
+                  <FileJson size={14} className="me-2" /> Export JSON Backup
+                </button>
+                <hr className="my-2" />
+                <div className="popover-label">Load Sample Resume</div>
+                {SAMPLE_PRESETS.map((p) => (
+                  <button key={p.id} type="button" className="popover-menu-item" onClick={() => loadPreset(p.id)}>
+                    <Wand2 size={13} className="me-2" /> {p.label}
+                  </button>
+                ))}
+                <button type="button" className="popover-menu-item text-danger" onClick={() => loadPreset('blank')}>
+                  Clear All Fields
+                </button>
+              </div>
+            )}
+          </div>
+
           {/* Primary Download PDF */}
-          <button type="button" className="btn-studio-primary btn-sm px-3" style={{ fontSize: '0.8rem', padding: '0.42rem 0.9rem', borderRadius: 9 }} onClick={handlePrintPdf}>
-            <Download size={14} className="me-1" />
+          <button type="button" className="btn-studio-primary btn-sm builder-pdf-btn" onClick={handlePrintPdf}>
+            <Download size={14} className="me-sm-1" />
             <span className="d-none d-sm-inline">Download PDF</span>
-            <span className="d-sm-none">PDF</span>
+            <span className="d-sm-none ms-1">PDF</span>
           </button>
         </div>
       </header>
@@ -420,7 +498,7 @@ export default function Builder({ isNew = false }) {
               A4 · {currentTheme.layoutLabel}
             </span>
             <div className="d-flex align-items-center gap-1">
-              <button type="button" className="zoom-btn" onClick={() => setZoomMode(Math.max(0.45, Number((effectiveScale - 0.1).toFixed(2))))} title="Zoom out">
+              <button type="button" className="zoom-btn" onClick={() => setZoomMode(Math.max(0.32, Number((effectiveScale - 0.1).toFixed(2))))} title="Zoom out">
                 <ZoomOut size={13} />
               </button>
               <span className="font-mono px-1.5" style={{ fontSize: '0.72rem', minWidth: 42, textAlign: 'center' }}>
@@ -441,9 +519,11 @@ export default function Builder({ isNew = false }) {
               className="a4-scale-wrapper"
               style={{
                 width: `${A4_WIDTH_PX * effectiveScale}px`,
+                height: `${Math.ceil(paperHeight * effectiveScale)}px`,
               }}
             >
               <div
+                ref={paperFrameRef}
                 className="a4-paper-frame"
                 style={{
                   width: `${A4_WIDTH_PX}px`,
@@ -466,20 +546,22 @@ export default function Builder({ isNew = false }) {
       {showGallery && (
         <div className="studio-modal-backdrop no-print" onClick={() => setShowGallery(false)}>
           <div className="studio-modal-card" onClick={(e) => e.stopPropagation()}>
-            <div className="d-flex justify-content-between align-items-center mb-3 pb-3" style={{ borderBottom: '1px solid var(--border)' }}>
+            <div className="studio-modal-header d-flex justify-content-between align-items-start align-items-sm-center gap-2">
               <div>
-                <h4 className="fw-bold mb-0" style={{ fontFamily: 'var(--font-display)', fontSize: '1.35rem' }}>
+                <h4 className="fw-bold mb-0" style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(1.1rem, 3vw, 1.35rem)' }}>
                   Switch Resume Template
                 </h4>
-                <p className="mb-0" style={{ fontSize: '0.84rem', color: '#64748B' }}>
+                <p className="mb-0" style={{ fontSize: '0.82rem', color: '#64748B' }}>
                   24 studio templates across 6 distinct A4 layouts — rendered live with your content.
                 </p>
               </div>
-              <button type="button" className="icon-btn-sm" onClick={() => setShowGallery(false)} aria-label="Close gallery">
+              <button type="button" className="icon-btn-sm flex-shrink-0" onClick={() => setShowGallery(false)} aria-label="Close gallery">
                 <X size={18} />
               </button>
             </div>
-            <TemplateGallery selectedId={resume.template} onSelect={handleTemplateSwitch} data={resume.data} />
+            <div className="pt-3">
+              <TemplateGallery selectedId={resume.template} onSelect={handleTemplateSwitch} data={resume.data} />
+            </div>
           </div>
         </div>
       )}

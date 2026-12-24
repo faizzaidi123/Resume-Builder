@@ -272,14 +272,14 @@ export default function ResumeForm({ data, onChange, activeTab, onTabChange }) {
 
         {tab === 'experience' && (
           <div className="d-flex flex-column gap-3">
-            <div className="d-flex justify-content-between align-items-center">
-              <div>
+            <div className="d-flex flex-wrap justify-content-between align-items-center gap-2">
+              <div style={{ minWidth: 0 }}>
                 <h5 className="editor-heading mb-0">Work Experience</h5>
                 <p className="editor-sub mb-0">Reverse chronological order works best for ATS.</p>
               </div>
               <button
                 type="button"
-                className="btn btn-studio-primary btn-sm"
+                className="btn btn-studio-primary btn-sm flex-shrink-0"
                 onClick={() => addItem('experience', { role: '', company: '', start: '', end: 'Present', description: '' })}
               >
                 <Plus size={14} className="me-1" /> Add Role
@@ -294,11 +294,11 @@ export default function ResumeForm({ data, onChange, activeTab, onTabChange }) {
 
             {data.experience.map((exp, idx) => (
               <div key={exp.id} className="editor-card">
-                <div className="d-flex justify-content-between align-items-center mb-3">
-                  <span className="fw-bold" style={{ fontSize: '0.84rem', color: '#0F172A' }}>
+                <div className="d-flex justify-content-between align-items-center gap-2 mb-3">
+                  <span className="fw-bold text-truncate" style={{ fontSize: '0.84rem', color: '#0F172A', minWidth: 0 }}>
                     {exp.role || exp.company ? `${exp.role || 'Role'}${exp.company ? ` @ ${exp.company}` : ''}` : `Experience #${idx + 1}`}
                   </span>
-                  <div className="d-flex align-items-center gap-1">
+                  <div className="d-flex align-items-center gap-1 flex-shrink-0">
                     <button type="button" className="icon-btn-sm" disabled={idx === 0} onClick={() => moveItem('experience', idx, -1)} title="Move up"><ArrowUp size={13} /></button>
                     <button type="button" className="icon-btn-sm" disabled={idx === data.experience.length - 1} onClick={() => moveItem('experience', idx, 1)} title="Move down"><ArrowDown size={13} /></button>
                     <button type="button" className="icon-btn-sm danger" onClick={() => removeItem('experience', exp.id)} title="Remove"><Trash2 size={13} /></button>
@@ -351,12 +351,12 @@ export default function ResumeForm({ data, onChange, activeTab, onTabChange }) {
 
         {tab === 'education' && (
           <div className="d-flex flex-column gap-3">
-            <div className="d-flex justify-content-between align-items-center">
-              <div>
+            <div className="d-flex flex-wrap justify-content-between align-items-center gap-2">
+              <div style={{ minWidth: 0 }}>
                 <h5 className="editor-heading mb-0">Education</h5>
                 <p className="editor-sub mb-0">Degrees, universities, bootcamps, and honors.</p>
               </div>
-              <button type="button" className="btn btn-studio-primary btn-sm" onClick={() => addItem('education', { school: '', degree: '', year: '' })}>
+              <button type="button" className="btn btn-studio-primary btn-sm flex-shrink-0" onClick={() => addItem('education', { school: '', degree: '', year: '' })}>
                 <Plus size={14} className="me-1" /> Add Education
               </button>
             </div>
@@ -365,9 +365,9 @@ export default function ResumeForm({ data, onChange, activeTab, onTabChange }) {
             )}
             {data.education.map((ed, idx) => (
               <div key={ed.id} className="editor-card">
-                <div className="d-flex justify-content-between align-items-center mb-2.5">
-                  <span className="fw-bold" style={{ fontSize: '0.84rem' }}>{ed.school || `Education #${idx + 1}`}</span>
-                  <div className="d-flex gap-1">
+                <div className="d-flex justify-content-between align-items-center gap-2 mb-2.5">
+                  <span className="fw-bold text-truncate" style={{ fontSize: '0.84rem', minWidth: 0 }}>{ed.school || `Education #${idx + 1}`}</span>
+                  <div className="d-flex gap-1 flex-shrink-0">
                     <button type="button" className="icon-btn-sm" disabled={idx === 0} onClick={() => moveItem('education', idx, -1)}><ArrowUp size={13} /></button>
                     <button type="button" className="icon-btn-sm" disabled={idx === data.education.length - 1} onClick={() => moveItem('education', idx, 1)}><ArrowDown size={13} /></button>
                     <button type="button" className="icon-btn-sm danger" onClick={() => removeItem('education', ed.id)}><Trash2 size={13} /></button>
@@ -378,11 +378,11 @@ export default function ResumeForm({ data, onChange, activeTab, onTabChange }) {
                     <label className="editor-label">School / University</label>
                     <input className="form-control studio-input" placeholder="University Name" value={ed.school} onChange={(e) => updateItem('education', ed.id, 'school', e.target.value)} />
                   </div>
-                  <div className="col-8">
+                  <div className="col-12 col-sm-8">
                     <label className="editor-label">Degree &amp; GPA</label>
                     <input className="form-control studio-input" placeholder="B.Tech in Computer Science · 8.8 CGPA" value={ed.degree} onChange={(e) => updateItem('education', ed.id, 'degree', e.target.value)} />
                   </div>
-                  <div className="col-4">
+                  <div className="col-12 col-sm-4">
                     <label className="editor-label">Year</label>
                     <input className="form-control studio-input" placeholder="2025" value={ed.year} onChange={(e) => updateItem('education', ed.id, 'year', e.target.value)} />
                   </div>
@@ -460,21 +460,21 @@ export default function ResumeForm({ data, onChange, activeTab, onTabChange }) {
 
         {tab === 'projects' && (
           <div className="d-flex flex-column gap-3">
-            <div className="d-flex justify-content-between align-items-center">
-              <div>
+            <div className="d-flex flex-wrap justify-content-between align-items-center gap-2">
+              <div style={{ minWidth: 0 }}>
                 <h5 className="editor-heading mb-0">Featured Projects</h5>
                 <p className="editor-sub mb-0">Showcase products, open-source work, or case studies.</p>
               </div>
-              <button type="button" className="btn btn-studio-primary btn-sm" onClick={() => addItem('projects', { name: '', link: '', description: '' })}>
+              <button type="button" className="btn btn-studio-primary btn-sm flex-shrink-0" onClick={() => addItem('projects', { name: '', link: '', description: '' })}>
                 <Plus size={14} className="me-1" /> Add Project
               </button>
             </div>
             {data.projects.length === 0 && <div className="editor-empty">No projects added yet.</div>}
             {data.projects.map((pr, idx) => (
               <div key={pr.id} className="editor-card">
-                <div className="d-flex justify-content-between align-items-center mb-2.5">
-                  <span className="fw-bold" style={{ fontSize: '0.84rem' }}>{pr.name || `Project #${idx + 1}`}</span>
-                  <div className="d-flex gap-1">
+                <div className="d-flex justify-content-between align-items-center gap-2 mb-2.5">
+                  <span className="fw-bold text-truncate" style={{ fontSize: '0.84rem', minWidth: 0 }}>{pr.name || `Project #${idx + 1}`}</span>
+                  <div className="d-flex gap-1 flex-shrink-0">
                     <button type="button" className="icon-btn-sm" disabled={idx === 0} onClick={() => moveItem('projects', idx, -1)}><ArrowUp size={13} /></button>
                     <button type="button" className="icon-btn-sm" disabled={idx === data.projects.length - 1} onClick={() => moveItem('projects', idx, 1)}><ArrowDown size={13} /></button>
                     <button type="button" className="icon-btn-sm danger" onClick={() => removeItem('projects', pr.id)}><Trash2 size={13} /></button>
@@ -509,10 +509,10 @@ export default function ResumeForm({ data, onChange, activeTab, onTabChange }) {
                 </button>
               </div>
               {data.certifications.map((c) => (
-                <div key={c.id} className="d-flex gap-2 mb-2">
-                  <input className="form-control studio-input" placeholder="AWS Solutions Architect" value={c.name} onChange={(e) => updateItem('certifications', c.id, 'name', e.target.value)} />
-                  <input className="form-control studio-input" style={{ width: 96 }} placeholder="2025" value={c.year} onChange={(e) => updateItem('certifications', c.id, 'year', e.target.value)} />
-                  <button type="button" className="icon-btn-sm danger" onClick={() => removeItem('certifications', c.id)}><Trash2 size={13} /></button>
+                <div key={c.id} className="d-flex align-items-center gap-2 mb-2">
+                  <input className="form-control studio-input flex-grow-1" style={{ minWidth: 0 }} placeholder="AWS Solutions Architect" value={c.name} onChange={(e) => updateItem('certifications', c.id, 'name', e.target.value)} />
+                  <input className="form-control studio-input flex-shrink-0" style={{ width: 'clamp(68px, 22vw, 96px)' }} placeholder="2025" value={c.year} onChange={(e) => updateItem('certifications', c.id, 'year', e.target.value)} />
+                  <button type="button" className="icon-btn-sm danger flex-shrink-0" onClick={() => removeItem('certifications', c.id)}><Trash2 size={13} /></button>
                 </div>
               ))}
               {data.certifications.length === 0 && <div style={{ fontSize: '0.8rem', color: '#64748B' }}>No certifications added yet.</div>}
@@ -526,16 +526,16 @@ export default function ResumeForm({ data, onChange, activeTab, onTabChange }) {
                 </button>
               </div>
               {data.languages.map((l) => (
-                <div key={l.id} className="d-flex gap-2 mb-2">
-                  <input className="form-control studio-input" placeholder="English" value={l.name} onChange={(e) => updateItem('languages', l.id, 'name', e.target.value)} />
-                  <select className="form-select studio-input" style={{ width: 148 }} value={l.level} onChange={(e) => updateItem('languages', l.id, 'level', e.target.value)}>
+                <div key={l.id} className="d-flex align-items-center gap-2 mb-2">
+                  <input className="form-control studio-input flex-grow-1" style={{ minWidth: 0 }} placeholder="English" value={l.name} onChange={(e) => updateItem('languages', l.id, 'name', e.target.value)} />
+                  <select className="form-select studio-input flex-shrink-0" style={{ width: 'clamp(108px, 34vw, 148px)' }} value={l.level} onChange={(e) => updateItem('languages', l.id, 'level', e.target.value)}>
                     <option>Native</option>
                     <option>Fluent</option>
                     <option>Professional</option>
                     <option>Conversational</option>
                     <option>Basic</option>
                   </select>
-                  <button type="button" className="icon-btn-sm danger" onClick={() => removeItem('languages', l.id)}><Trash2 size={13} /></button>
+                  <button type="button" className="icon-btn-sm danger flex-shrink-0" onClick={() => removeItem('languages', l.id)}><Trash2 size={13} /></button>
                 </div>
               ))}
               {data.languages.length === 0 && <div style={{ fontSize: '0.8rem', color: '#64748B' }}>No languages added yet.</div>}

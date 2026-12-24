@@ -19,9 +19,15 @@ export default function Login() {
 
   return (
     <div className="auth-studio-shell">
-      <div className="d-flex align-items-center justify-content-center p-4 p-lg-5">
+      <div className="auth-mobile-banner d-lg-none">
+        <span className="eyebrow-studio" style={{ color: '#6EE7B7' }}><Sparkles size={12} /> Private Local Workspace</span>
+        <div className="font-display fw-bold mt-1" style={{ fontSize: '1.1rem', color: '#F8FAFC' }}>
+          Saved securely inside your browser — zero paywalls.
+        </div>
+      </div>
+      <div className="d-flex align-items-center justify-content-center p-3 p-sm-4 p-lg-5 flex-grow-1">
         <div style={{ width: '100%', maxWidth: 400 }}>
-          <Link to="/" className="d-inline-flex align-items-center gap-2 text-dark mb-5">
+          <Link to="/" className="d-inline-flex align-items-center gap-2 text-dark mb-4 mb-lg-5">
             <span className="brand-mark"><FileText size={16} /></span>
             <span className="font-display fw-bold" style={{ fontSize: '1.15rem' }}>
               Resume<span style={{ color: '#4F46E5' }}>Studio</span> Pro

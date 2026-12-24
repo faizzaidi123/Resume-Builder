@@ -30,9 +30,9 @@ export default function TemplatesPreview() {
           </div>
         </div>
 
-        <div className="d-flex flex-wrap gap-2 mb-4">
+        <div className="studio-pills-scroll d-flex gap-2 mb-4">
           {CATEGORIES.slice(0, 7).map((c) => (
-            <button key={c} type="button" onClick={() => setCat(c)} className={`studio-pill ${cat === c ? 'active' : ''}`}>
+            <button key={c} type="button" onClick={() => setCat(c)} className={`studio-pill flex-shrink-0 ${cat === c ? 'active' : ''}`}>
               {c}
             </button>
           ))}
@@ -55,14 +55,14 @@ export default function TemplatesPreview() {
                     <span>Use {t.name} →</span>
                   </div>
                 </div>
-                <div className="p-3">
-                  <div className="d-flex justify-content-between align-items-center">
-                    <span className="fw-bold" style={{ fontSize: '0.94rem', color: '#0F172A' }}>{t.name}</span>
-                    <span className="text-uppercase fw-semibold" style={{ fontSize: '0.6rem', letterSpacing: '0.08em', color: '#64748B' }}>
+                <div className="p-2 p-sm-3">
+                  <div className="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-1">
+                    <span className="fw-bold text-truncate w-100" style={{ fontSize: '0.88rem', color: '#0F172A', minWidth: 0 }}>{t.name}</span>
+                    <span className="text-uppercase fw-semibold flex-shrink-0" style={{ fontSize: '0.58rem', letterSpacing: '0.08em', color: '#64748B' }}>
                       {t.layoutLabel}
                     </span>
                   </div>
-                  <div style={{ fontSize: '0.74rem', color: '#64748B', marginTop: 2 }}>{t.category}</div>
+                  <div style={{ fontSize: '0.72rem', color: '#64748B', marginTop: 2 }}>{t.category}</div>
                 </div>
               </button>
             </div>

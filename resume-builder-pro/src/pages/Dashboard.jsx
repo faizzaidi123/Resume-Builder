@@ -99,18 +99,18 @@ export default function Dashboard() {
   return (
     <div className="min-vh-100 d-flex flex-column" style={{ background: '#F8FAFC' }}>
       <Navbar variant="light" />
-      <main className="container py-5 flex-grow-1">
+      <main className="container py-4 py-md-5 flex-grow-1">
         <div className="d-flex flex-column flex-md-row justify-content-between align-items-stretch align-items-md-center gap-3 mb-4">
           <div>
             <span className="eyebrow-studio mb-1">Workspace</span>
-            <h1 className="font-display fw-bold mb-1" style={{ fontSize: '2rem', letterSpacing: '-0.025em' }}>
+            <h1 className="font-display fw-bold mb-1" style={{ fontSize: 'clamp(1.65rem, 4vw, 2rem)', letterSpacing: '-0.025em' }}>
               My Resumes
             </h1>
             <p className="mb-0" style={{ color: '#64748B', fontSize: '0.9rem' }}>
               {user?.isGuest ? 'Guest Mode — saved locally in this browser.' : `Welcome back, ${user?.name?.split(' ')[0] || 'Creator'}.`}
             </p>
           </div>
-          <div className="d-flex flex-wrap gap-2">
+          <div className="d-flex flex-wrap gap-2 dashboard-header-actions">
             <input ref={importInputRef} type="file" accept="application/json" hidden onChange={handleImportFile} />
             <button type="button" className="btn-studio-outline btn-sm" onClick={() => importInputRef.current?.click()}>
               <Upload size={14} className="me-1.5" /> Import JSON
@@ -123,11 +123,11 @@ export default function Dashboard() {
 
         {/* Search */}
         {resumes.length > 0 && (
-          <div className="position-relative mb-4" style={{ maxWidth: 340 }}>
+          <div className="position-relative mb-4 dashboard-search-wrap">
             <Search size={15} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: '#64748B' }} />
             <input
               type="text"
-              className="form-control studio-input ps-5"
+              className="form-control studio-input ps-5 w-100"
               placeholder="Search your resumes..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
@@ -150,12 +150,12 @@ export default function Dashboard() {
             </button>
           </div>
         ) : (
-          <div className="row g-4">
+          <div className="row g-3 g-md-4">
             {filtered.map((r) => {
               const tpl = getTemplate(r.template)
               const ats = analyzeResumeAts(r.data)
               return (
-                <div className="col-sm-6 col-lg-4 col-xl-3" key={r.id}>
+                <div className="col-12 col-sm-6 col-lg-4 col-xl-3" key={r.id}>
                   <div className="template-studio-card h-100 d-flex flex-column" style={{ cursor: 'default' }}>
                     <Link to={`/builder/${r.id}`} className="template-studio-preview d-block">
                       <ScaledResumeThumb templateId={r.template} data={r.data} customization={r.customization} />
@@ -196,16 +196,16 @@ export default function Dashboard() {
       {showModal && (
         <div className="studio-modal-backdrop" onClick={() => setShowModal(false)}>
           <div className="studio-modal-card" onClick={(e) => e.stopPropagation()}>
-            <div className="d-flex justify-content-between align-items-center mb-3 pb-3" style={{ borderBottom: '1px solid var(--border)' }}>
+            <div className="studio-modal-header d-flex justify-content-between align-items-start align-items-sm-center gap-2">
               <div>
-                <h4 className="font-display fw-bold mb-0">Create New Resume</h4>
+                <h4 className="font-display fw-bold mb-0" style={{ fontSize: 'clamp(1.1rem, 3vw, 1.35rem)' }}>Create New Resume</h4>
                 <p className="mb-0" style={{ fontSize: '0.82rem', color: '#64748B' }}>Give it a name, optionally load a role preset, and pick a live template.</p>
               </div>
-              <button type="button" className="icon-btn-sm" onClick={() => setShowModal(false)}><X size={18} /></button>
+              <button type="button" className="icon-btn-sm flex-shrink-0" onClick={() => setShowModal(false)} aria-label="Close modal"><X size={18} /></button>
             </div>
 
-            <div className="row g-3 mb-4">
-              <div className="col-md-6">
+            <div className="row g-3 mb-4 pt-3">
+              <div className="col-12 col-md-6">
                 <label className="editor-label">Resume Title</label>
                 <input
                   className="form-control studio-input"
@@ -214,7 +214,7 @@ export default function Dashboard() {
                   onChange={(e) => setNewTitle(e.target.value)}
                 />
               </div>
-              <div className="col-md-6">
+              <div className="col-12 col-md-6">
                 <label className="editor-label">Starter Content</label>
                 <select className="form-select studio-input" value={newPreset} onChange={(e) => setNewPreset(e.target.value)}>
                   {SAMPLE_PRESETS.map((p) => (
@@ -227,7 +227,7 @@ export default function Dashboard() {
 
             <TemplateGallery selectedId={newTemplate} onSelect={setNewTemplate} compact />
 
-            <div className="d-flex justify-content-end gap-2 mt-4 pt-3" style={{ borderTop: '1px solid var(--border)' }}>
+            <div className="studio-modal-footer d-flex flex-column-reverse flex-sm-row justify-content-end gap-2">
               <button type="button" className="btn-studio-outline" onClick={() => setShowModal(false)}>Cancel</button>
               <button type="button" className="btn-studio-primary" onClick={createResume}>
                 Launch Builder →

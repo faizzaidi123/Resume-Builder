@@ -38,8 +38,8 @@ export default function WhyChooseUs() {
                 ))}
               </ul>
             </div>
-            <div className="col-lg-5 text-lg-end">
-              <Link to="/builder/new?template=exec-obsidian&preset=swe" className="btn-studio-emerald">
+            <div className="col-lg-5 text-center text-lg-end">
+              <Link to="/builder/new?template=exec-obsidian&preset=swe" className="btn-studio-emerald why-cta-btn">
                 Open Live Studio Now <ArrowRight size={16} className="ms-2" />
               </Link>
               <div className="mt-2.5" style={{ fontSize: '0.78rem', color: '#94A3B8' }}>

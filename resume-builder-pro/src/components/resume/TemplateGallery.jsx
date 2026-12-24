@@ -29,26 +29,26 @@ export default function TemplateGallery({ selectedId, onSelect, data, compact = 
     <div>
       {/* Filter & Search Bar */}
       <div className="d-flex flex-column flex-md-row align-items-stretch align-items-md-center justify-content-between gap-3 mb-4">
-        <div className="d-flex flex-wrap gap-2">
+        <div className="studio-pills-scroll d-flex gap-2">
           {CATEGORIES.map((cat) => (
             <button
               key={cat}
               type="button"
               onClick={() => setCategory(cat)}
-              className={`studio-pill ${category === cat ? 'active' : ''}`}
+              className={`studio-pill flex-shrink-0 ${category === cat ? 'active' : ''}`}
             >
               {cat}
             </button>
           ))}
         </div>
-        <div className="position-relative" style={{ minWidth: '220px' }}>
+        <div className="position-relative studio-search-wrap">
           <Search
             size={15}
             style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: '#64748B' }}
           />
           <input
             type="text"
-            className="form-control form-control-sm studio-input ps-5"
+            className="form-control form-control-sm studio-input ps-5 w-100"
             placeholder="Search templates..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -88,12 +88,12 @@ export default function TemplateGallery({ selectedId, onSelect, data, compact = 
                       <span>{active ? 'Currently Selected' : 'Use Template'}</span>
                     </div>
                   </div>
-                  <div className="p-2.5 p-md-3">
-                    <div className="d-flex align-items-center justify-content-between gap-2">
-                      <span className="fw-bold" style={{ fontSize: '0.92rem', color: '#0F172A' }}>{t.name}</span>
+                  <div className="p-2 p-sm-3">
+                    <div className="d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between gap-1">
+                      <span className="fw-bold text-truncate w-100" style={{ fontSize: '0.88rem', color: '#0F172A', minWidth: 0 }}>{t.name}</span>
                       <span
-                        className="text-uppercase fw-semibold"
-                        style={{ fontSize: '0.62rem', letterSpacing: '0.08em', color: '#64748B' }}
+                        className="text-uppercase fw-semibold flex-shrink-0"
+                        style={{ fontSize: '0.58rem', letterSpacing: '0.08em', color: '#64748B' }}
                       >
                         {t.layoutLabel}
                       </span>

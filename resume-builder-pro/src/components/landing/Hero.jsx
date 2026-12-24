@@ -21,15 +21,15 @@ export default function Hero() {
     <section className="hero-obsidian">
       <div className="hero-grid-pattern" />
       <div className="container position-relative">
-        <div className="row align-items-center g-5">
+        <div className="row align-items-center g-4 g-lg-5">
           {/* Left Copy Column */}
           <div className="col-lg-6">
-            <div className="hero-pill mb-4">
-              <Sparkles size={13} color="#6EE7B7" />
+            <div className="hero-pill mb-3 mb-md-4">
+              <Sparkles size={13} color="#6EE7B7" className="flex-shrink-0" />
               <span>24 Studio Templates · 6 A4 Layouts · Live ATS Scoring</span>
             </div>
 
-            <h1 className="hero-headline mb-4">
+            <h1 className="hero-headline mb-3 mb-md-4">
               Craft resumes that look{' '}
               <span className="hero-gradient-text">designed to get hired.</span>
             </h1>
@@ -39,7 +39,7 @@ export default function Hero() {
               editorial layouts, get real-time keyword scoring, and export crisp PDFs with zero watermarks.
             </p>
 
-            <div className="d-flex flex-wrap gap-3 mb-4">
+            <div className="hero-cta-group mb-4">
               <Link to={`/builder/new?template=${current.id}&preset=${current.preset}`} className="btn-studio-emerald">
                 Build My Resume Free <ArrowRight size={16} className="ms-2" />
               </Link>
@@ -59,12 +59,12 @@ export default function Hero() {
           <div className="col-lg-6">
             <div className="hero-stage-card mx-auto" style={{ maxWidth: 460 }}>
               {/* Live Template Switcher Pills */}
-              <div className="d-flex flex-wrap justify-content-center gap-1.5 mb-3">
+              <div className="hero-switcher-bar mb-3">
                 {HERO_SHOWCASE.map((item, idx) => (
                   <button
                     key={item.id}
                     type="button"
-                    className={`hero-switcher-pill ${activeIdx === idx ? 'active' : ''}`}
+                    className={`hero-switcher-pill flex-shrink-0 ${activeIdx === idx ? 'active' : ''}`}
                     onClick={() => setActiveIdx(idx)}
                   >
                     {item.label}
